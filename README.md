@@ -40,6 +40,22 @@ go test ./...
 - Unit tests for the service layer.
 - Server-streaming and bidirectional-streaming examples.
 
+## TODO
+
+- [ ] Internationalization (i18n)
+- [ ] Native support for event-driven architecture
+- [ ] Saga pattern utilities
+- [ ] Abstraction for external service initialization
+- [ ] Native metrics for interfaces
+- [ ] Native logging for interfaces
+- [ ] Native tracing for interfaces
+- [ ] Native rate limiting for interfaces
+- [ ] Native job management with River
+- [ ] Native error tracking and management
+- [ ] Centralized authentication service
+- [ ] Access control module utilities
+- [ ] Generate client–server delegation code for internal gRPC interfaces
+
 ## Project Layout
 
 ```text
