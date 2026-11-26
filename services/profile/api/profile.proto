@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package profile.share;
+
+option go_package = "github.com/alichz2001/gombrella/services/profile/api;api";
+
+message Profile {
+  string id = 1;
+  string username = 2;
+}

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package profile.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "profile/api/profile.proto";
+
+option go_package = "github.com/alichz2001/gombrella/services/profile/api/v1;v1";
+option java_multiple_files = true;
+option java_package = "io.grpc.examples.profile.v1";
+option java_outer_classname = "ProfileProto";
+
+service ProfileService {
+  // GetProfile returns the profile with the supplied ID.
+  rpc GetProfile (GetProfileRequest) returns (.profile.share.Profile) {
+    option (google.api.http) = {
+      get: "/v1/profiles/{id}"
+    };
+  }
+}
+
+message GetProfileRequest {
+  string id = 1 [(google.api.field_behavior) = REQUIRED];
+}

@@ -6,6 +6,25 @@ info:
     title: ""
     version: 0.0.1
 paths:
+    /v1/admin/profiles/{id}:
+        get:
+            tags:
+                - ProfileAdminService
+            description: GetProfile returns the profile with the supplied ID.
+            operationId: ProfileAdminService_GetProfile
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/profile.share.Profile'
     /v1/admin/todos/create:
         post:
             tags:
@@ -28,6 +47,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/todo.share.Todo'
+    /v1/profiles/{id}:
+        get:
+            tags:
+                - ProfileService
+            description: GetProfile returns the profile with the supplied ID.
+            operationId: ProfileService_GetProfile
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/profile.share.Profile'
     /v1/todos/create:
         post:
             tags:
@@ -245,6 +283,13 @@ paths:
                     content: {}
 components:
     schemas:
+        profile.share.Profile:
+            type: object
+            properties:
+                id:
+                    type: string
+                username:
+                    type: string
         share.Empty:
             type: object
             properties: {}
@@ -334,6 +379,8 @@ components:
                          Empty when there are no more results.
             description: TodoSet is a paginated collection of todo items returned by ListTodos.
 tags:
+    - name: ProfileAdminService
+    - name: ProfileService
     - name: TodoAdminService
       description: |-
         TodoService provides a simple CRUD example for managing todo items.

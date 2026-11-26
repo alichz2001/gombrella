@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package profile.v1;
+
+option go_package = "github.com/alichz2001/gombrella/services/profile/api/v1;v1";
+option java_multiple_files = true;
+option java_package = "profile.v1";
+option objc_class_prefix = "APIProfileV1";
+
+enum ErrorReason {
+  PROFILE_UNSPECIFIED = 0;
+  PROFILE_NOT_FOUND = 1;
+  PROFILE_INVALID_ARGUMENT = 2;
+}

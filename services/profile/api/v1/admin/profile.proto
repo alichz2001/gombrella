@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package profile.v1.admin;
+
+import "google/api/annotations.proto";
+import "profile/api/profile.proto";
+import "profile/api/v1/profile.proto";
+
+option go_package = "github.com/alichz2001/gombrella/services/profile/api/v1/admin;admin";
+option java_multiple_files = true;
+option java_package = "io.grpc.examples.profile.v1.admin";
+option java_outer_classname = "ProfileProto";
+
+service ProfileAdminService {
+  // GetProfile returns the profile with the supplied ID.
+  rpc GetProfile (.profile.v1.GetProfileRequest) returns (.profile.share.Profile) {
+    option (google.api.http) = {
+      get: "/v1/admin/profiles/{id}"
+    };
+  }
+}
