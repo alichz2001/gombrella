@@ -4,14 +4,25 @@ After generating the gRPC bindings, run this from the repository root:
 
 ```sh
 go run ./pkg/service_internal_deligator \
+  -wire -package v1 \
   -pkg ./services/profile/api/v1 \
-  -out services/profile/pkg/internal_client/client.go
+  -out services/profile/pkg/internal_client/api/v1/profile.go
 ```
 
 Change `-pkg` and `-out` for another service or API version. The command
 overwrites the output file and generates an adapter for each gRPC service
 in the package. Each constructor accepts the gRPC server implementation and
 returns the matching gRPC client interface.
+
+Generated files default to `package internal_client`. Pass `-package` to
+match a different package name already used by the output directory.
+
+Pass `-wire` to add one `ProviderSet_<Constructor>` per generated constructor
+to a sibling `wire.go`. For example, include
+`v1.ProviderSet_NewProfileServiceClient` in your injector and
+supply the corresponding gRPC server interface. Multiple clients in the same
+directory share `wire.go`; existing declarations are left in place and
+rerunning the generator does not duplicate sets.
 
 Unary calls invoke the server method directly and ignore gRPC call options.
 Streaming calls use an in-memory gRPC connection per RPC; read until the stream

@@ -1,0 +1,35 @@
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task: all
+
+  all:
+    desc: Regenerate Todo API bindings, Ent models, and internal clients
+    cmds:
+      - task: api
+      - task: generate
+
+  api:
+    desc: Regenerate Todo API bindings
+    dir: '{{.TASKFILE_DIR}}/../..'
+    cmds:
+      - buf generate --template buf.gen.yaml --path services/todo/api
+
+  generate:
+    desc: Regenerate Todo Ent models and internal clients from existing API bindings
+    cmds:
+      - task: ent
+      - task: internal-client
+
+  ent:
+    desc: Regenerate Todo Ent models
+    cmds:
+      - go generate ./data/ent
+
+  internal-client:
+    desc: Regenerate Todo internal gRPC clients
+    cmds:
+      - go run ../../pkg/service_internal_deligator -wire -package v1 -pkg ./api/v1 -out pkg/internal_client/v1/todo.go
+      - go run ../../pkg/service_internal_deligator -wire -package admin -pkg ./api/v1/admin -out pkg/internal_client/v1/admin/todo.go

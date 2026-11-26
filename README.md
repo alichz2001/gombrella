@@ -138,7 +138,21 @@ Regenerate config protobufs:
 task config
 ```
 
-Run Go generators (including Wire) and module cleanup:
+Regenerate one service from the repository root:
+
+```bash
+task profile:all
+task todo:all
+```
+
+You can also run `task all` from `services/profile` or `services/todo`.
+Each service exposes `api`, `ent`, and `internal-client` tasks. For example,
+`task profile:internal-client` regenerates only Profile's internal gRPC clients
+from the existing bindings. Service-level API generation leaves the combined
+OpenAPI document alone; run root `task api` to refresh it.
+
+Regenerate both services' Ent models and internal clients, regenerate the app's
+Wire injector, and tidy the Go module:
 
 ```bash
 task generate

@@ -1,5 +1,13 @@
 version: '3'
 
+includes:
+  profile:
+    taskfile: ./services/profile/Taskfile.yml
+    dir: ./services/profile
+  todo:
+    taskfile: ./services/todo/Taskfile.yml
+    dir: ./services/todo
+
 tasks:
   default:
     cmds:
@@ -20,6 +28,7 @@ tasks:
     desc: Generate API bindings and OpenAPI
     cmds:
       - buf generate --template buf.gen.yaml
+      - buf generate --template buf.gen.openapi.yaml
 
   build:
     desc: Build binaries
@@ -31,9 +40,11 @@ tasks:
       - go build -ldflags "-X main.Version={{.VERSION}}" -o ./bin/ ./...
 
   generate:
-    desc: Run Go generators and tidy modules
+    desc: Regenerate service code and app Wire, then tidy the Go module
     cmds:
-      - go generate ./...
+      - task: profile:generate
+      - task: todo:generate
+      - go run github.com/google/wire/cmd/wire ./cmd/app
       - go mod tidy
 
   migrate:apply:

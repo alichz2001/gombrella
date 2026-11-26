@@ -1,0 +1,12 @@
+version: v2
+inputs:
+  - directory: .
+    exclude_paths:
+      - internal/conf
+plugins:
+  - local: ["go", "run", "github.com/google/gnostic/cmd/protoc-gen-openapi@v0.7.1"]
+    out: doc/swagger
+    strategy: all
+    opt:
+      - fq_schema_naming=true
+      - default_response=false

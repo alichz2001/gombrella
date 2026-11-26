@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"go/format"
+	"go/token"
 	"go/types"
 	"os"
 	"path/filepath"
@@ -19,8 +20,9 @@ import (
 var clientTemplate string
 
 const (
-	grpcPath   = "google.golang.org/grpc"
-	streamPath = "github.com/alichz2001/gombrella/pkg/service_internal_deligator/stream"
+	defaultPackage = "internal_client"
+	grpcPath       = "google.golang.org/grpc"
+	streamPath     = "github.com/alichz2001/gombrella/pkg/service_internal_deligator/stream"
 )
 
 type method struct {
@@ -35,19 +37,29 @@ type service struct {
 
 func main() {
 	pkg := flag.String("pkg", "", "Go package containing the generated gRPC interfaces")
-	out := flag.String("out", "", "output .go file in an internal_client package")
+	out := flag.String("out", "", "output .go file")
+	packageName := flag.String("package", defaultPackage, "Go package name for generated files")
+	wire := flag.Bool("wire", false, "register client constructors in the output package's wire.go")
 	flag.Parse()
 	if *pkg == "" || *out == "" || flag.NArg() != 0 {
 		flag.Usage()
 		os.Exit(2)
 	}
-	if err := run(*pkg, *out); err != nil {
+	if err := run(*pkg, *out, *wire, *packageName); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(pattern, out string) error {
+func run(pattern, out string, withWire bool, packageName string) error {
+	if !token.IsIdentifier(packageName) || packageName == "_" {
+		return fmt.Errorf("invalid Go package name %q", packageName)
+	}
+	dir := filepath.Dir(out)
+	wirePath := filepath.Join(dir, "wire.go")
+	if withWire && filepath.Clean(out) == wirePath {
+		return fmt.Errorf("-out cannot be wire.go when -wire is enabled")
+	}
 	pkgs, err := packages.Load(&packages.Config{Mode: packages.NeedName | packages.NeedTypes}, pattern)
 	if err != nil {
 		return err
@@ -58,17 +70,30 @@ func run(pattern, out string) error {
 	if packages.PrintErrors(pkgs) != 0 {
 		return fmt.Errorf("could not load %q", pattern)
 	}
-	code, err := generate(pkgs[0].Types)
+	code, providers, err := generate(pkgs[0].Types, packageName)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+	var wireCode []byte
+	if withWire {
+		wireCode, err = updateWire(wirePath, providers, packageName)
+		if err != nil {
+			return fmt.Errorf("%s: %w", wirePath, err)
+		}
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(out, code, 0o644)
+	if err := os.WriteFile(out, code, 0o644); err != nil {
+		return err
+	}
+	if wireCode != nil {
+		return os.WriteFile(wirePath, wireCode, 0o644)
+	}
+	return nil
 }
 
-func generate(pkg *types.Package) ([]byte, error) {
+func generate(pkg *types.Package, packageName string) ([]byte, []string, error) {
 	imports := map[string]string{}
 	used := map[string]bool{
 		"context": true, "grpc": true, "localstream": true, "ctx": true, "in": true,
@@ -94,6 +119,7 @@ func generate(pkg *types.Package) ([]byte, error) {
 	}
 
 	var services []service
+	var providers []string
 	scope := pkg.Scope()
 	for _, name := range scope.Names() {
 		base, ok := strings.CutSuffix(name, "Client")
@@ -119,7 +145,7 @@ func generate(pkg *types.Package) ([]byte, error) {
 			if serverRPC == nil || !sig.Variadic() || params.Len() < 2 || params.Len() > 3 || results.Len() != 2 ||
 				types.TypeString(params.At(0).Type(), nil) != "context.Context" ||
 				types.TypeString(params.At(params.Len()-1).Type(), nil) != "[]google.golang.org/grpc.CallOption" {
-				return nil, fmt.Errorf("%s.%s does not have a generated gRPC signature", name, rpc.Name())
+				return nil, nil, fmt.Errorf("%s.%s does not have a generated gRPC signature", name, rpc.Name())
 			}
 			imports["context"] = "context"
 			imports[grpcPath] = "grpc"
@@ -137,18 +163,21 @@ func generate(pkg *types.Package) ([]byte, error) {
 			s.Methods = append(s.Methods, m)
 		}
 		services = append(services, s)
+		providers = append(providers, "New"+base+"Client")
 	}
 	if len(services) == 0 {
-		return nil, fmt.Errorf("no gRPC client/server interfaces found in %s", pkg.Path())
+		return nil, nil, fmt.Errorf("no gRPC client/server interfaces found in %s", pkg.Path())
 	}
 	source := qualify(pkg)
 	var code bytes.Buffer
 	if err := template.Must(template.New("client").Parse(clientTemplate)).Execute(&code, struct {
+		Package  string
 		Source   string
 		Imports  map[string]string
 		Services []service
-	}{source, imports, services}); err != nil {
-		return nil, err
+	}{packageName, source, imports, services}); err != nil {
+		return nil, nil, err
 	}
-	return format.Source(code.Bytes())
+	formatted, err := format.Source(code.Bytes())
+	return formatted, providers, err
 }
