@@ -44,8 +44,13 @@ tasks:
     cmds:
       - task: profile:generate
       - task: todo:generate
-      - go run github.com/google/wire/cmd/wire ./cmd/app
+      - task: wire
       - go mod tidy
+
+  wire:
+    desc: Regenerate only the app Wire injector
+    cmds:
+      - go run github.com/google/wire/cmd/wire gen ./cmd/app
 
   migrate:apply:
     desc: Apply reviewed PostgreSQL migrations (requires Atlas and DATABASE_SOURCE)

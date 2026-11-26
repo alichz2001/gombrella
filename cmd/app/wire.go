@@ -10,15 +10,22 @@ import (
 
 	"github.com/alichz2001/gombrella/cmd/app/server"
 	"github.com/alichz2001/gombrella/internal/conf"
-	"github.com/alichz2001/gombrella/services/todo/biz"
-	"github.com/alichz2001/gombrella/services/todo/data"
-	"github.com/alichz2001/gombrella/services/todo/service"
-
+	"github.com/alichz2001/gombrella/internal/metrics"
+	"github.com/alichz2001/gombrella/services/profile/pkg/registrar"
+	registrar2 "github.com/alichz2001/gombrella/services/todo/pkg/registrar"
 	"github.com/go-kratos/kratos/v3"
 	"github.com/google/wire"
 )
 
+var appProviders = wire.NewSet(
+	server.ProviderSet,
+	metrics.ProviderSet_Metrics,
+	registrar.ProviderSet_ProfileModule,
+	registrar2.ProviderSet_TodoModule,
+	newApp,
+)
+
 // wireApp init kratos application.
 func wireApp(*conf.Server, *conf.Data, *slog.Logger) (*kratos.App, func(), error) {
-	panic(wire.Build(server.ProviderSet, data.ProviderSet, biz.ProviderSet, service.ProviderSet, newApp))
+	panic(wire.Build(appProviders))
 }
