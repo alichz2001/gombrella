@@ -1,0 +1,66 @@
+{{/* Adapted from GoWrap's Prometheus template; see LICENSE. */}}
+import (
+	"errors"
+	"time"
+
+	"github.com/prometheus/client_golang/prometheus"
+)
+
+{{ $decorator := printf "%sWithPrometheus" .Interface.Name }}
+{{ $metric := printf "%s_duration_seconds" (snake .Interface.Name) }}
+
+// {{$decorator}} records the duration and outcome of each server method.
+type {{$decorator}} struct {
+	{{.Interface.Type}}
+	instanceName string
+	duration *prometheus.SummaryVec
+}
+
+var _ {{.Interface.Type}} = {{$decorator}}{}
+
+// New{{$decorator}} wraps base using a fixed instance label and the given registerer.
+// It panics if the collector cannot be registered or reused.
+func New{{$decorator}}(base {{.Interface.Type}}, instanceName string, registerer prometheus.Registerer) {{$decorator}} {
+	duration := prometheus.NewSummaryVec(
+		prometheus.SummaryOpts{
+			Name: "{{$metric}}",
+			Help: "Duration and outcome of {{.Interface.Name}} calls.",
+			MaxAge: time.Minute,
+			Objectives: map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
+		},
+		[]string{"instance_name", "method", "result"},
+	)
+	if err := registerer.Register(duration); err != nil {
+		var registered prometheus.AlreadyRegisteredError
+		if !errors.As(err, &registered) {
+			panic(err)
+		}
+		existing, ok := registered.ExistingCollector.(*prometheus.SummaryVec)
+		if !ok {
+			panic(err)
+		}
+		duration = existing
+	}
+	return {{$decorator}}{ {{.Interface.Name}}: base, instanceName: instanceName, duration: duration }
+}
+
+{{range $method := .Interface.Methods}}
+{{/* Inherit the gRPC compatibility method without instrumenting it. */}}
+{{if eq (upFirst $method.Name) $method.Name}}
+func (_d {{$decorator}}) {{$method.Declaration}} {
+	_since := time.Now()
+	_result := "panic"
+	defer func() {
+		_d.duration.WithLabelValues(_d.instanceName, "{{$method.Name}}", _result).Observe(time.Since(_since).Seconds())
+	}()
+	{{if $method.Results}}{{$method.ResultsNames}} = {{end}}_d.{{$.Interface.Name}}.{{$method.Call}}
+	_result = "ok"
+	{{if $method.ReturnsError}}
+	if err != nil {
+		_result = "error"
+	}
+	{{end}}
+	return
+}
+{{end}}
+{{end}}

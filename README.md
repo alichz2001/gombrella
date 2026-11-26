@@ -146,13 +146,25 @@ task todo:all
 ```
 
 You can also run `task all` from `services/profile` or `services/todo`.
-Each service exposes `api`, `ent`, and `internal-client` tasks. For example,
+Each service exposes `api`, `ent`, `internal-client`, and `metrics` tasks. For example,
 `task profile:internal-client` regenerates only Profile's internal gRPC clients
 from the existing bindings. Service-level API generation leaves the combined
 OpenAPI document alone; run root `task api` to refresh it.
 
-Regenerate both services' Ent models and internal clients, regenerate the app's
-Wire injector, and tidy the Go module:
+Run `task profile:metrics` or `task todo:metrics` to regenerate just the
+HTTP and gRPC Prometheus wrappers (including admin APIs). The app uses them
+for its Todo HTTP and gRPC registrations. The wrappers record handler
+duration and outcome in the supplied `prometheus.Registerer`. For example,
+`v1.NewTodoServiceServerWithPrometheus(todo, "todo", registry)` accepts
+a registry created with `prometheus.NewRegistry()`. The app shares one
+registry across HTTP and gRPC. Streaming calls are measured until the
+handler returns, and requests rejected before the handler are not counted.
+Prometheus can scrape the shared registry at `GET /metrics` on the HTTP
+server (port `8000` by default). The endpoint has no authentication, so
+restrict access to your monitoring network in production.
+
+Regenerate both services' Ent models, internal clients, and metrics wrappers,
+regenerate the app's Wire injector, and tidy the Go module:
 
 ```bash
 task generate

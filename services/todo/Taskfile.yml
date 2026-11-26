@@ -6,7 +6,7 @@ tasks:
       - task: all
 
   all:
-    desc: Regenerate Todo API bindings, Ent models, and internal clients
+    desc: Regenerate all Todo code
     cmds:
       - task: api
       - task: generate
@@ -18,10 +18,11 @@ tasks:
       - buf generate --template buf.gen.yaml --path services/todo/api
 
   generate:
-    desc: Regenerate Todo Ent models and internal clients from existing API bindings
+    desc: Regenerate Todo Ent models, internal clients, and metrics wrappers
     cmds:
       - task: ent
       - task: internal-client
+      - task: metrics
 
   ent:
     desc: Regenerate Todo Ent models
@@ -33,3 +34,13 @@ tasks:
     cmds:
       - go run ../../pkg/service_internal_deligator -wire -package v1 -pkg ./api/v1 -out pkg/internal_client/v1/todo.go
       - go run ../../pkg/service_internal_deligator -wire -package admin -pkg ./api/v1/admin -out pkg/internal_client/v1/admin/todo.go
+
+  metrics:
+    desc: Regenerate Todo HTTP and gRPC Prometheus wrappers
+    vars:
+      GOWRAP: go run github.com/hexdigest/gowrap/cmd/gowrap@v1.5.0 gen -g -t ../../templates/gowrap/prometheus.tmpl
+    cmds:
+      - '{{.GOWRAP}} -p ./api/v1 -i TodoServiceHTTPServer -o api/v1/metrics_http.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1 -i TodoServiceServer -o api/v1/metrics_grpc.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1/admin -i TodoAdminServiceHTTPServer -o api/v1/admin/metrics_http.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1/admin -i TodoAdminServiceServer -o api/v1/admin/metrics_grpc.gen.go'

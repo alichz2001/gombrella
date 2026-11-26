@@ -6,7 +6,7 @@ tasks:
       - task: all
 
   all:
-    desc: Regenerate Profile API bindings, Ent models, and internal clients
+    desc: Regenerate all Profile code
     cmds:
       - task: api
       - task: generate
@@ -18,10 +18,11 @@ tasks:
       - buf generate --template buf.gen.yaml --path services/profile/api
 
   generate:
-    desc: Regenerate Profile Ent models and internal clients from existing API bindings
+    desc: Regenerate Profile Ent models, internal clients, and metrics wrappers
     cmds:
       - task: ent
       - task: internal-client
+      - task: metrics
 
   ent:
     desc: Regenerate Profile Ent models
@@ -33,3 +34,13 @@ tasks:
     cmds:
       - go run ../../pkg/service_internal_deligator -wire -package v1 -pkg ./api/v1 -out pkg/internal_client/api/v1/profile.go
       - go run ../../pkg/service_internal_deligator -wire -package admin -pkg ./api/v1/admin -out pkg/internal_client/api/v1/admin/profile.go
+
+  metrics:
+    desc: Regenerate Profile HTTP and gRPC Prometheus wrappers
+    vars:
+      GOWRAP: go run github.com/hexdigest/gowrap/cmd/gowrap@v1.5.0 gen -g -t ../../templates/gowrap/prometheus.tmpl
+    cmds:
+      - '{{.GOWRAP}} -p ./api/v1 -i ProfileServiceHTTPServer -o api/v1/metrics_http.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1 -i ProfileServiceServer -o api/v1/metrics_grpc.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceHTTPServer -o api/v1/admin/metrics_http.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceServer -o api/v1/admin/metrics_grpc.gen.go'
