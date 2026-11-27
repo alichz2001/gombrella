@@ -1,6 +1,7 @@
 package registrar
 
 import (
+	v1 "github.com/alichz2001/gombrella/services/profile/pkg/internal_client/api/v1"
 	"github.com/alichz2001/gombrella/services/todo/biz"
 	"github.com/alichz2001/gombrella/services/todo/data"
 	"github.com/alichz2001/gombrella/services/todo/service"
@@ -11,4 +12,8 @@ var ProviderSet_TodoModule = wire.NewSet(
 	data.ProviderSet,
 	biz.ProviderSet,
 	service.ProviderSet,
+)
+
+var ProviderSet_TodoModuleDeps = wire.NewSet(
+	v1.ProviderSet_NewProfileServiceClient,
 )

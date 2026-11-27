@@ -22,6 +22,7 @@ var appProviders = wire.NewSet(
 	metrics.ProviderSet_Metrics,
 	registrar.ProviderSet_ProfileModule,
 	registrar2.ProviderSet_TodoModule,
+	registrar2.ProviderSet_TodoModuleDeps,
 	newApp,
 )
 

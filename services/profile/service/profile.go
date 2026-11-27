@@ -12,7 +12,11 @@ import (
 	"github.com/google/wire"
 )
 
-var ProviderSet = wire.NewSet(NewProfileService, NewProfileAdminService)
+var ProviderSet = wire.NewSet(
+	NewProfileService,
+	NewProfileAdminService,
+	wire.Bind(new(v1.ProfileServiceServer), new(*ProfileService)),
+)
 
 type ProfileService struct {
 	v1.UnimplementedProfileServiceServer

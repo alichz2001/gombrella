@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	v1 "github.com/alichz2001/gombrella/services/profile/api/v1"
 	errors2 "github.com/alichz2001/gombrella/services/todo/errors"
 	"github.com/alichz2001/gombrella/services/todo/model"
 
@@ -62,12 +63,13 @@ func ListLimit(limit int) ListOption {
 
 // TodoUsecase is a Todo usecase.
 type TodoUsecase struct {
-	repo TodoRepo
+	repo          TodoRepo
+	profileClient v1.ProfileServiceClient
 }
 
 // NewTodoUsecase new a Todo usecase.
-func NewTodoUsecase(repo TodoRepo) *TodoUsecase {
-	return &TodoUsecase{repo: repo}
+func NewTodoUsecase(repo TodoRepo, profileClient v1.ProfileServiceClient) *TodoUsecase {
+	return &TodoUsecase{repo: repo, profileClient: profileClient}
 }
 
 // GetTodo returns a todo by ID.
