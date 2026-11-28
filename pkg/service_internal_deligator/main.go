@@ -40,18 +40,19 @@ func main() {
 	out := flag.String("out", "", "output .go file")
 	packageName := flag.String("package", defaultPackage, "Go package name for generated files")
 	wire := flag.Bool("wire", false, "register client constructors in the output package's wire.go")
+	withTracer := flag.Bool("with-tracer", false, "generate tracer options for existing GoWrap client tracing decorators")
 	flag.Parse()
 	if *pkg == "" || *out == "" || flag.NArg() != 0 {
 		flag.Usage()
 		os.Exit(2)
 	}
-	if err := run(*pkg, *out, *wire, *packageName); err != nil {
+	if err := run(*pkg, *out, *wire, *packageName, *withTracer); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(pattern, out string, withWire bool, packageName string) error {
+func run(pattern, out string, withWire bool, packageName string, withTracer bool) error {
 	if !token.IsIdentifier(packageName) || packageName == "_" {
 		return fmt.Errorf("invalid Go package name %q", packageName)
 	}
@@ -70,7 +71,7 @@ func run(pattern, out string, withWire bool, packageName string) error {
 	if packages.PrintErrors(pkgs) != 0 {
 		return fmt.Errorf("could not load %q", pattern)
 	}
-	code, providers, err := generate(pkgs[0].Types, packageName)
+	code, providers, err := generate(pkgs[0].Types, packageName, withTracer, withWire)
 	if err != nil {
 		return err
 	}
@@ -93,12 +94,16 @@ func run(pattern, out string, withWire bool, packageName string) error {
 	return nil
 }
 
-func generate(pkg *types.Package, packageName string) ([]byte, []string, error) {
+func generate(pkg *types.Package, packageName string, withTracer, withWire bool) ([]byte, []string, error) {
 	imports := map[string]string{}
 	used := map[string]bool{
 		"context": true, "grpc": true, "localstream": true, "ctx": true, "in": true,
 		"opts": true, "c": true, "cc": true, "finish": true, "s": true,
-		"registrar": true,
+		"registrar": true, "client": true, "opt": true,
+	}
+	if withTracer {
+		imports["go.opentelemetry.io/otel/trace"] = "trace"
+		used["trace"], used["tracer"] = true, true
 	}
 	qualify := func(p *types.Package) string {
 		path := p.Path()
@@ -163,7 +168,12 @@ func generate(pkg *types.Package, packageName string) ([]byte, []string, error) 
 			s.Methods = append(s.Methods, m)
 		}
 		services = append(services, s)
-		providers = append(providers, "New"+base+"Client")
+		providers = append(providers, "New"+base+"ClientDefault")
+		if withTracer {
+			if scope.Lookup("New"+base+"ClientWithTracing") == nil {
+				return nil, nil, fmt.Errorf("generate the GoWrap tracing decorator for %s before using -with-tracer", name)
+			}
+		}
 	}
 	if len(services) == 0 {
 		return nil, nil, fmt.Errorf("no gRPC client/server interfaces found in %s", pkg.Path())
@@ -171,11 +181,13 @@ func generate(pkg *types.Package, packageName string) ([]byte, []string, error) 
 	source := qualify(pkg)
 	var code bytes.Buffer
 	if err := template.Must(template.New("client").Parse(clientTemplate)).Execute(&code, struct {
-		Package  string
-		Source   string
-		Imports  map[string]string
-		Services []service
-	}{packageName, source, imports, services}); err != nil {
+		Package    string
+		Source     string
+		Imports    map[string]string
+		Services   []service
+		WithTracer bool
+		WithWire   bool
+	}{packageName, source, imports, services, withTracer, withWire}); err != nil {
 		return nil, nil, err
 	}
 	formatted, err := format.Source(code.Bytes())

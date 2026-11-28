@@ -13,6 +13,7 @@ import (
 	todoregistrar "github.com/alichz2001/gombrella/services/todo/pkg/registrar"
 	todoservice "github.com/alichz2001/gombrella/services/todo/service"
 	"github.com/prometheus/client_golang/prometheus"
+	"go.opentelemetry.io/otel/trace/noop"
 )
 
 func TestMetricsEndpoint(t *testing.T) {
@@ -33,7 +34,7 @@ func TestMetricsEndpoint(t *testing.T) {
 func TestModuleRegistrations(t *testing.T) {
 	cfg := &conf.Server{Http: &conf.Server_HTTP{}, Grpc: &conf.Server_GRPC{}}
 	registry := prometheus.NewRegistry()
-	tracer := NewTracer()
+	tracer := NewTracer(noop.NewTracerProvider())
 	profile := &profileservice.ProfileService{}
 	todo := &todoservice.TodoService{}
 

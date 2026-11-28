@@ -82,6 +82,9 @@ func (uc *TodoUsecase) GetTodo(ctx context.Context, id uuid.UUID) (*model.Todo, 
 
 // ListTodos lists todos.
 func (uc *TodoUsecase) ListTodos(ctx context.Context, opts ...ListOption) ([]*model.Todo, error) {
+
+	_, _ = uc.profileClient.GetProfile(ctx, &v1.GetProfileRequest{})
+
 	return uc.repo.ListTodos(ctx, opts...)
 }
 

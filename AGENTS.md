@@ -84,7 +84,8 @@ design rather than add the import.
 
 - _Repo shape_: implement `biz.<Resource>Repo`. The constructor returns
   the interface, never the concrete type:
-  `func New<Resource>Repo(d *Data) biz.<Resource>Repo`.
+  `func New<Resource>Repo(d *Data, provider trace.TracerProvider) biz.<Resource>Repo`
+  for a traced repository.
 - _PO and conversion_: define a PO when the storage shape diverges from
   the DO. PO types stay inside `data`. Use free functions
   `new<Resource>` (DO → PO, write) and `toBiz` (PO → DO, read).

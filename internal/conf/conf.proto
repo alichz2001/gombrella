@@ -8,6 +8,13 @@ import "google/protobuf/duration.proto";
 message Bootstrap {
   Server server = 1;
   Data data = 2;
+  Tracing tracing = 3;
+}
+
+message Tracing {
+  // OTLP/HTTP URL. Leave empty to disable trace export.
+  string endpoint = 1;
+  string service_name = 2;
 }
 
 message Server {

@@ -7,7 +7,6 @@ import (
 
 	"github.com/alichz2001/gombrella/services/todo/biz"
 	todoerrors "github.com/alichz2001/gombrella/services/todo/errors"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/codes"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
@@ -17,17 +16,12 @@ import (
 func TestTodoRepoTracing(t *testing.T) {
 	recorder := tracetest.NewSpanRecorder()
 	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	previous := otel.GetTracerProvider()
-	otel.SetTracerProvider(tp)
-	t.Cleanup(func() {
-		otel.SetTracerProvider(previous)
-		_ = tp.Shutdown(context.Background())
-	})
+	t.Cleanup(func() { _ = tp.Shutdown(context.Background()) })
 
 	ctx, parent := tp.Tracer("test").Start(context.Background(), "parent")
 	defer parent.End()
 	// The invalid limit returns before accessing the database.
-	_, err := NewTodoRepo(nil).ListTodos(ctx, biz.ListLimit(0))
+	_, err := NewTodoRepo(nil, tp).ListTodos(ctx, biz.ListLimit(0))
 	if !errors.Is(err, todoerrors.ErrTodoInvalidArgument) {
 		t.Fatalf("ListTodos returned %v, want invalid argument", err)
 	}

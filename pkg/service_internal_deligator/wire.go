@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"go/ast"
 	"go/format"
 	"go/parser"
 	"go/token"
 	"os"
 	"strconv"
+	"strings"
 
 	"golang.org/x/tools/go/ast/astutil"
 )
@@ -33,12 +35,26 @@ func updateWire(path string, providers []string, packageName string) ([]byte, er
 		return nil, fmt.Errorf("expected package %s, got %s", packageName, file.Name.Name)
 	}
 	var missing []string
+	changed := false
 	for _, name := range providers {
-		if file.Scope.Lookup("ProviderSet_"+name) == nil {
+		constructor, _ := strings.CutSuffix(name, "Default")
+		obj := file.Scope.Lookup("ProviderSet_" + constructor)
+		if obj == nil {
 			missing = append(missing, name)
+		} else if constructor != name {
+			// Upgrade the previously generated provider without renaming its set.
+			value, ok := obj.Decl.(*ast.ValueSpec)
+			if ok && len(value.Values) == 1 {
+				if call, ok := value.Values[0].(*ast.CallExpr); ok && len(call.Args) == 1 {
+					if arg, ok := call.Args[0].(*ast.Ident); ok && arg.Name == constructor {
+						arg.Name = name
+						changed = true
+					}
+				}
+			}
 		}
 	}
-	if len(missing) == 0 {
+	if len(missing) == 0 && !changed {
 		return nil, nil
 	}
 
@@ -64,6 +80,8 @@ func updateWire(path string, providers []string, packageName string) ([]byte, er
 	var code bytes.Buffer
 	if !hasWire {
 		astutil.AddImport(fset, file, wireImport)
+	}
+	if !hasWire || changed {
 		if err := format.Node(&code, fset, file); err != nil {
 			return nil, err
 		}
@@ -72,7 +90,8 @@ func updateWire(path string, providers []string, packageName string) ([]byte, er
 	}
 	code.WriteByte('\n')
 	for _, name := range missing {
-		fmt.Fprintf(&code, "var ProviderSet_%s = %s(%s)\n", name, newSet, name)
+		constructor, _ := strings.CutSuffix(name, "Default")
+		fmt.Fprintf(&code, "var ProviderSet_%s = %s(%s)\n", constructor, newSet, name)
 	}
 	return format.Source(code.Bytes())
 }

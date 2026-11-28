@@ -111,6 +111,9 @@ registered by default.
 
 ## Development Commands
 
+For a local PostgreSQL database and Jaeger trace UI, see the
+[Docker Compose setup](deployment/local/README.md).
+
 Install [Task](https://taskfile.dev/installation/) and ensure `$(go env GOPATH)/bin`
 is on your `PATH`:
 
@@ -186,13 +189,24 @@ server (port `8000` by default). The endpoint has no authentication, so
 restrict access to your monitoring network in production.
 
 Run `task profile:tracing` or `task todo:tracing` to regenerate OpenTelemetry
-wrappers for HTTP, gRPC (including admin APIs), and repository interfaces. The constructors accept a
-`trace.Tracer`. They pass the span context to the handler, including through
-gRPC streams, and record returned errors. The app's public registrations use
-the global OpenTelemetry tracer provider, as do the Profile and Todo repository
-constructors. Repository calls create internal child spans when passed an
-active span context. No exporter or incoming trace header extraction is
-configured by default.
+wrappers for HTTP, gRPC (including admin APIs), and repository interfaces.
+Wire injects one tracer provider from `internal/tracing` into the app's
+server registrars and repositories. The wrappers pass span context to the
+handler, including through gRPC streams, and record returned errors.
+
+Tracing is off unless an OTLP/HTTP endpoint is configured in `configs/config.yaml`.
+To send traces to a local OpenTelemetry Collector:
+
+```yaml
+tracing:
+  endpoint: http://localhost:4318/v1/traces
+  service_name: gombrella
+```
+
+An endpoint without a path uses `/v1/traces`. Use HTTPS for remote collectors.
+The provider batches spans and
+flushes them during app shutdown. Incoming trace header extraction is not
+configured.
 
 Regenerate both services' Ent models, internal clients, metrics and tracing
 wrappers, regenerate the app's Wire injector, and tidy the Go module:

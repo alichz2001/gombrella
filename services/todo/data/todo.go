@@ -11,7 +11,7 @@ import (
 
 	"github.com/go-kratos/aip-go/ents"
 	"github.com/google/uuid"
-	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // toBiz converts a persisted todo into its domain representation. The status
@@ -36,8 +36,8 @@ type todoRepo struct {
 }
 
 // NewTodoRepo creates a new TodoRepo instance.
-func NewTodoRepo(data *Data) biz.TodoRepo {
-	return NewTodoRepoWithTracing(&todoRepo{data: data}, otel.Tracer("github.com/alichz2001/gombrella/services/todo/data"))
+func NewTodoRepo(data *Data, provider trace.TracerProvider) biz.TodoRepo {
+	return NewTodoRepoWithTracing(&todoRepo{data: data}, provider.Tracer("github.com/alichz2001/gombrella/services/todo/data"))
 }
 
 func (r *todoRepo) FindByID(ctx context.Context, id uuid.UUID) (*model.Todo, error) {

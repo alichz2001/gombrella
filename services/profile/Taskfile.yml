@@ -33,7 +33,8 @@ tasks:
   internal-client:
     desc: Regenerate Profile internal gRPC clients
     cmds:
-      - go run ../../pkg/service_internal_deligator -wire -package v1 -pkg ./api/v1 -out pkg/internal_client/api/v1/profile.go
+      - task: client-tracing
+      - go run ../../pkg/service_internal_deligator -wire -with-tracer -package v1 -pkg ./api/v1 -out pkg/internal_client/api/v1/profile.go
       - go run ../../pkg/service_internal_deligator -wire -package admin -pkg ./api/v1/admin -out pkg/internal_client/api/v1/admin/profile.go
 
   metrics:
@@ -47,12 +48,19 @@ tasks:
       - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceServer -o api/v1/admin/metrics_grpc.gen.go'
 
   tracing:
-    desc: Regenerate Profile server and repository OpenTelemetry wrappers
+    desc: Regenerate Profile server, internal client, and repository OpenTelemetry wrappers
     vars:
       GOWRAP: go run github.com/hexdigest/gowrap/cmd/gowrap@v1.5.0 gen -g -t ../../templates/gowrap/opentelemetry.tmpl
     cmds:
+      - task: client-tracing
       - '{{.GOWRAP}} -p ./api/v1 -i ProfileServiceHTTPServer -o api/v1/tracing_http.gen.go'
       - '{{.GOWRAP}} -p ./api/v1 -i ProfileServiceServer -o api/v1/tracing_grpc.gen.go'
       - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceHTTPServer -o api/v1/admin/tracing_http.gen.go'
       - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceServer -o api/v1/admin/tracing_grpc.gen.go'
       - '{{.GOWRAP}} -p ./biz -i ProfileRepo -v SpanKind=Internal -o data/tracing_repo.gen.go'
+
+  client-tracing:
+    internal: true
+    run: once
+    cmds:
+      - go run github.com/hexdigest/gowrap/cmd/gowrap@v1.5.0 gen -g -t ../../templates/gowrap/opentelemetry.tmpl -p ./api/v1 -i ProfileServiceClient -v SpanKind=Internal -o api/v1/tracing_client.gen.go

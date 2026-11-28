@@ -24,6 +24,18 @@ supply the corresponding gRPC server interface. Multiple clients in the same
 directory share `wire.go`; existing declarations are left in place and
 rerunning the generator does not duplicate sets.
 
+`New<Service>Client` accepts optional functional options. With `-with-tracer`,
+the generator adds `With<Service>Tracer`, backed by the source package's
+GoWrap tracing decorator:
+
+```go
+client := v1.NewProfileServiceClient(server, v1.WithProfileServiceTracer(tracer))
+```
+
+For Wire, the generated provider sets use non-variadic constructors.
+To configure tracing through Wire, register a provider that calls the
+constructor with the tracer option instead of using the plain provider set.
+
 Unary calls invoke the server method directly and ignore gRPC call options.
 Streaming calls use an in-memory gRPC connection per RPC; read until the stream
 ends or cancel the context to release it. Neither path runs middleware configured

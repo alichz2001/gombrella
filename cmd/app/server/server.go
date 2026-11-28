@@ -2,14 +2,13 @@ package server
 
 import (
 	"github.com/google/wire"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/trace"
 )
 
 const traceScope = "github.com/alichz2001/gombrella/cmd/app/server"
 
-func NewTracer() trace.Tracer {
-	return otel.Tracer(traceScope)
+func NewTracer(provider trace.TracerProvider) trace.Tracer {
+	return provider.Tracer(traceScope)
 }
 
 // ProviderSet is app providers.

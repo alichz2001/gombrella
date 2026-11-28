@@ -9,7 +9,7 @@ import (
 
 func TestGenerateProfile(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "client.go")
-	if err := run("../../services/profile/api/v1", out, false, defaultPackage); err != nil {
+	if err := run("../../services/profile/api/v1", out, false, defaultPackage, false); err != nil {
 		t.Fatal(err)
 	}
 	got, err := os.ReadFile(out)
@@ -18,7 +18,7 @@ func TestGenerateProfile(t *testing.T) {
 	}
 	for _, snippet := range []string{
 		"package " + defaultPackage,
-		"func NewProfileServiceClient(s v1.ProfileServiceServer) v1.ProfileServiceClient",
+		"func NewProfileServiceClient(s v1.ProfileServiceServer, opts ...ProfileServiceClientOption) v1.ProfileServiceClient",
 		"return c.s.GetProfile(ctx, in)",
 	} {
 		if !bytes.Contains(got, []byte(snippet)) {
@@ -32,7 +32,7 @@ func TestGenerateProfile(t *testing.T) {
 
 func TestGenerateTodoStreams(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "client.go")
-	if err := run("../../services/todo/api/v1", out, false, "v1"); err != nil {
+	if err := run("../../services/todo/api/v1", out, false, "v1", false); err != nil {
 		t.Fatal(err)
 	}
 	code, err := os.ReadFile(out)
@@ -54,7 +54,7 @@ func TestGenerateTodoStreams(t *testing.T) {
 func TestGenerateSharedWire(t *testing.T) {
 	dir := t.TempDir()
 	for _, api := range []string{"profile", "todo", "profile"} {
-		if err := run("../../services/"+api+"/api/v1", filepath.Join(dir, api+".go"), true, "clients"); err != nil {
+		if err := run("../../services/"+api+"/api/v1", filepath.Join(dir, api+".go"), true, "clients", api == "profile"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -65,8 +65,11 @@ func TestGenerateSharedWire(t *testing.T) {
 	if !bytes.HasPrefix(code, []byte("package clients\n")) {
 		t.Fatalf("unexpected wire.go package:\n%s", code)
 	}
-	for _, name := range []string{"NewProfileServiceClient", "NewTodoServiceClient"} {
-		decl := "var ProviderSet_" + name + " = wire.NewSet(" + name + ")"
+	for name, constructor := range map[string]string{
+		"NewProfileServiceClient": "NewProfileServiceClientDefault",
+		"NewTodoServiceClient":    "NewTodoServiceClientDefault",
+	} {
+		decl := "var ProviderSet_" + name + " = wire.NewSet(" + constructor + ")"
 		if bytes.Count(code, []byte(decl)) != 1 {
 			t.Fatalf("expected one %q in wire.go:\n%s", decl, code)
 		}
@@ -88,11 +91,12 @@ const version = 1
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	code, err := updateWire(path, []string{"NewExistingClient", "NewProfileServiceClient"}, defaultPackage)
+	code, err := updateWire(path, []string{"NewExistingClientDefault", "NewProfileServiceClientDefault"}, defaultPackage)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := src + "\nvar ProviderSet_NewProfileServiceClient = w.NewSet(NewProfileServiceClient)\n"
+	want := string(bytes.Replace([]byte(src), []byte("NewExistingClient, //"), []byte("NewExistingClientDefault, //"), 1)) +
+		"\nvar ProviderSet_NewProfileServiceClient = w.NewSet(NewProfileServiceClientDefault)\n"
 	if string(code) != want {
 		t.Fatalf("unexpected wire.go:\n%s", code)
 	}
