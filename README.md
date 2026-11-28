@@ -64,10 +64,11 @@ services/todo/biz/    Domain models, usecases, and repository interfaces
 services/todo/data/   Repository implementations and shared storage clients
 services/todo/data/ent/ Ent-generated persistence models and database client
                        (handwritten schemas in data/ent/schema/)
+services/<service>/pkg/registrar/  Module Wire sets and HTTP/gRPC registration
 internal/ent_schema/  Shared BaseModel with UUID ID and audit timestamp mixins
 cmd/                  Application entrypoints
 configs/              Local configuration
-internal/server/      HTTP and gRPC server construction
+cmd/app/server/       Shared HTTP and gRPC server construction
 internal/service/     Transport-facing service methods
 internal/biz/         Usecases, entities, errors, repository interfaces
 internal/data/        Repository implementations
@@ -90,6 +91,23 @@ The sample CRUD API demonstrates common conventions for Kratos projects:
 The data layer translates domain models to and from the generated `data/ent`
 package and applies parsed filters and ordering through Ent. Persistence models
 stay behind the repository interface; `biz` and `service` do not import them.
+
+## Module dependency injection
+
+Each module composes its `data`, `biz`, and `service` provider sets with its
+transport registrars in `services/<service>/pkg/registrar`. Each registrar
+receives the shared server, registry, and tracer, wraps the service, registers
+it, and returns a module-specific marker, such as `ProfileHTTP` or `TodoGRPC`.
+
+To add a module, include its provider set in `cmd/app/wire.go` and add its
+markers to `HTTPServerFinalInjector` and `GRPCServerFinalInjector` for the
+transports it serves. `newApp` requires the final markers, which makes Wire
+run the registrars before the app starts. Put cross-module internal client
+providers in the consuming module's dependency set, like
+`ProviderSet_TodoModuleDeps`. Run `task wire` after wiring changes.
+
+The app registers the public Profile and Todo APIs. Admin APIs are not
+registered by default.
 
 ## Development Commands
 
@@ -156,7 +174,7 @@ OpenAPI document alone; run root `task api` to refresh it.
 
 Run `task profile:metrics` or `task todo:metrics` to regenerate just the
 HTTP and gRPC Prometheus wrappers (including admin APIs). The app uses them
-for its Todo HTTP and gRPC registrations. The wrappers record handler
+for the public Profile and Todo registrations. The wrappers record handler
 duration and outcome in the supplied `prometheus.Registerer`, with an
 `interface` label matching the wrapped Go interface (for example, `interface="TodoServiceHTTPServer"`).
 `v1.NewTodoServiceServerWithMetrics(todo, "todo", registry)` accepts
@@ -170,7 +188,7 @@ restrict access to your monitoring network in production.
 Run `task profile:tracing` or `task todo:tracing` to regenerate OpenTelemetry
 wrappers for HTTP, gRPC (including admin APIs), and repository interfaces. The constructors accept a
 `trace.Tracer`. They pass the span context to the handler, including through
-gRPC streams, and record returned errors. The app's Todo registrations use
+gRPC streams, and record returned errors. The app's public registrations use
 the global OpenTelemetry tracer provider, as do the Profile and Todo repository
 constructors. Repository calls create internal child spans when passed an
 active span context. No exporter or incoming trace header extraction is

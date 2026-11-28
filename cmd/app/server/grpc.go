@@ -2,17 +2,18 @@ package server
 
 import (
 	"github.com/alichz2001/gombrella/internal/conf"
-	"github.com/alichz2001/gombrella/services/todo/api/v1"
-	"github.com/alichz2001/gombrella/services/todo/service"
+	profileregistrar "github.com/alichz2001/gombrella/services/profile/pkg/registrar"
+	todoregistrar "github.com/alichz2001/gombrella/services/todo/pkg/registrar"
 
 	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"github.com/go-kratos/kratos/v3/transport/grpc"
-	"github.com/prometheus/client_golang/prometheus"
-	"go.opentelemetry.io/otel"
 )
 
+// GRPCServer marks that the gRPC services have been registered.
+type GRPCServer struct{}
+
 // NewGRPCServer new a gRPC app.
-func NewGRPCServer(c *conf.Server, todo *service.TodoService, registerer prometheus.Registerer) *grpc.Server {
+func NewGRPCServer(c *conf.Server) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
@@ -27,8 +28,9 @@ func NewGRPCServer(c *conf.Server, todo *service.TodoService, registerer prometh
 	if c.Grpc.Timeout != nil {
 		opts = append(opts, grpc.Timeout(c.Grpc.Timeout.AsDuration()))
 	}
-	srv := grpc.NewServer(opts...)
-	measured := v1.NewTodoServiceServerWithMetrics(todo, "todo", registerer)
-	v1.RegisterTodoServiceServer(srv, v1.NewTodoServiceServerWithTracing(measured, otel.Tracer(traceScope)))
-	return srv
+	return grpc.NewServer(opts...)
+}
+
+func GRPCServerFinalInjector(_ todoregistrar.TodoGRPC, _ profileregistrar.ProfileGRPC) GRPCServer {
+	return GRPCServer{}
 }

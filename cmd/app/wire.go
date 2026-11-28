@@ -11,8 +11,8 @@ import (
 	"github.com/alichz2001/gombrella/cmd/app/server"
 	"github.com/alichz2001/gombrella/internal/conf"
 	"github.com/alichz2001/gombrella/internal/metrics"
-	"github.com/alichz2001/gombrella/services/profile/pkg/registrar"
-	registrar2 "github.com/alichz2001/gombrella/services/todo/pkg/registrar"
+	profileregistrar "github.com/alichz2001/gombrella/services/profile/pkg/registrar"
+	todoregistrar "github.com/alichz2001/gombrella/services/todo/pkg/registrar"
 	"github.com/go-kratos/kratos/v3"
 	"github.com/google/wire"
 )
@@ -20,9 +20,9 @@ import (
 var appProviders = wire.NewSet(
 	server.ProviderSet,
 	metrics.ProviderSet_Metrics,
-	registrar.ProviderSet_ProfileModule,
-	registrar2.ProviderSet_TodoModule,
-	registrar2.ProviderSet_TodoModuleDeps,
+	profileregistrar.ProviderSet_ProfileModule,
+	todoregistrar.ProviderSet_TodoModule,
+	todoregistrar.ProviderSet_TodoModuleDeps,
 	newApp,
 )
 

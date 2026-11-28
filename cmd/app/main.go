@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/alichz2001/gombrella/cmd/app/server"
 	"github.com/alichz2001/gombrella/internal/conf"
 
 	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
@@ -35,7 +36,7 @@ func init() {
 	flag.StringVar(&flagconf, "conf", "./configs", "config path, eg: -conf config.yaml")
 }
 
-func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server) *kratos.App {
+func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, _ server.HTTPServer, _ server.GRPCServer) *kratos.App {
 	return kratos.New(
 		kratos.ID(id),
 		kratos.Name(Name),

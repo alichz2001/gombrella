@@ -2,21 +2,21 @@ package server
 
 import (
 	"github.com/alichz2001/gombrella/internal/conf"
-	"github.com/alichz2001/gombrella/services/todo/api/v1"
-	"github.com/alichz2001/gombrella/services/todo/service"
+	"github.com/alichz2001/gombrella/internal/metrics"
+	profileregistrar "github.com/alichz2001/gombrella/services/profile/pkg/registrar"
+	todoregistrar "github.com/alichz2001/gombrella/services/todo/pkg/registrar"
 	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"github.com/go-kratos/kratos/v3/middleware/validate"
 	"github.com/go-kratos/kratos/v3/transport/http"
-	"github.com/prometheus/client_golang/prometheus"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
-
 	"go.einride.tech/aip/fieldbehavior"
-	"go.opentelemetry.io/otel"
 	"google.golang.org/protobuf/proto"
 )
 
+// HTTPServer marks that the HTTP routes have been registered.
+type HTTPServer struct{}
+
 // NewHTTPServer new an HTTP app.
-func NewHTTPServer(c *conf.Server, todo *service.TodoService, registry *prometheus.Registry) *http.Server {
+func NewHTTPServer(c *conf.Server) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
@@ -40,8 +40,13 @@ func NewHTTPServer(c *conf.Server, todo *service.TodoService, registry *promethe
 		opts = append(opts, http.Timeout(c.Http.Timeout.AsDuration()))
 	}
 	srv := http.NewServer(opts...)
-	measured := v1.NewTodoServiceHTTPServerWithMetrics(todo, "todo", registry)
-	v1.RegisterTodoServiceHTTPServer(srv, v1.NewTodoServiceHTTPServerWithTracing(measured, otel.Tracer(traceScope)))
-	srv.Handle("/metrics", promhttp.HandlerFor(registry, promhttp.HandlerOpts{}))
 	return srv
+}
+
+func HTTPServerFinalInjector(
+	_ metrics.MetricsHTTP,
+	_ todoregistrar.TodoHTTP,
+	_ profileregistrar.ProfileHTTP,
+) HTTPServer {
+	return HTTPServer{}
 }
