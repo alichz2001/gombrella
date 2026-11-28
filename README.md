@@ -32,7 +32,7 @@ go test ./...
 ## What Is Included
 
 - Kratos HTTP and gRPC server setup.
-- Protobuf API definitions and generated Go code.
+- Protobuf API definitions and tooling to generate Go bindings.
 - OpenAPI generation.
 - Wire-based dependency injection.
 - Layered `service`, `biz`, and `data` packages.
@@ -108,6 +108,9 @@ Install generators:
 task init
 ```
 
+Generated outputs are not tracked. Run `task all` after a fresh checkout
+before building or testing.
+
 Regenerate API bindings and OpenAPI:
 
 ```bash
@@ -154,7 +157,8 @@ OpenAPI document alone; run root `task api` to refresh it.
 Run `task profile:metrics` or `task todo:metrics` to regenerate just the
 HTTP and gRPC Prometheus wrappers (including admin APIs). The app uses them
 for its Todo HTTP and gRPC registrations. The wrappers record handler
-duration and outcome in the supplied `prometheus.Registerer`. For example,
+duration and outcome in the supplied `prometheus.Registerer`, with an
+`interface` label matching the wrapped Go interface (for example, `interface="TodoServiceHTTPServer"`).
 `v1.NewTodoServiceServerWithPrometheus(todo, "todo", registry)` accepts
 a registry created with `prometheus.NewRegistry()`. The app shares one
 registry across HTTP and gRPC. Streaming calls are measured until the

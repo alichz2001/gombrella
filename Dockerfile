@@ -5,7 +5,7 @@ RUN go install github.com/go-task/task/v3/cmd/task@latest
 COPY . /src
 WORKDIR /src
 
-RUN GOPROXY=https://goproxy.cn task build
+RUN GOPROXY=https://goproxy.cn task init all build
 
 FROM debian:stable-slim
 

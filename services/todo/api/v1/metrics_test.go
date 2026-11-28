@@ -34,12 +34,12 @@ func TestServerMetrics(t *testing.T) {
 	}
 
 	type observation struct {
-		method, result string
-		count          uint64
+		interfaceName, method, result string
+		count                         uint64
 	}
 	want := map[string]observation{
-		"todo_service_http_server_duration_seconds": {"GetTodo", "ok", 2},
-		"todo_service_server_duration_seconds":      {"SyncTodos", "error", 1},
+		"todo_service_http_server_duration_seconds": {"TodoServiceHTTPServer", "GetTodo", "ok", 2},
+		"todo_service_server_duration_seconds":      {"TodoServiceServer", "SyncTodos", "error", 1},
 	}
 	families, err := registry.Gather()
 	if err != nil {
@@ -55,8 +55,9 @@ func TestServerMetrics(t *testing.T) {
 			for _, label := range metric.GetLabel() {
 				labels[label.GetName()] = label.GetValue()
 			}
-			if labels["instance_name"] == instance && labels["method"] == expected.method &&
-				labels["result"] == expected.result && metric.GetSummary().GetSampleCount() == expected.count {
+			if labels["interface"] == expected.interfaceName && labels["instance_name"] == instance &&
+				labels["method"] == expected.method && labels["result"] == expected.result &&
+				metric.GetSummary().GetSampleCount() == expected.count {
 				delete(want, family.GetName())
 			}
 		}

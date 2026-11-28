@@ -32,9 +32,14 @@ Thumbs.db
 *.log
 bin/
 
-# Generated Go code (protobuf and Wire)
+# Generated Go code (protobuf, Wire, GoWrap, and internal clients)
 *.pb.go
+*.gen.go
 wire_gen.go
+/services/*/pkg/internal_client/**/*.go
+
+# Generated OpenAPI document
+/doc/swagger/openapi.yaml
 
 # Ent-generated Go code; keep schemas and the generator entrypoint
 **/data/ent/**/*.go

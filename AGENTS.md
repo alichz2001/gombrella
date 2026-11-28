@@ -171,6 +171,6 @@ Regenerate via `task api`, `task config`, or `task all`; never hand-edit
 ## Commits & security
 
 - Conventional Commits: `feat:`, `fix:`, `refactor:`, `chore(deps):`,
-  `docs:`, `test:`. Regenerated files belong in the same commit as
-  their source.
+  `docs:`, `test:`. Generated outputs are ignored; commit their sources
+  and run `task all` after a fresh checkout.
 - Never commit real credentials in `configs/config.yaml`.
