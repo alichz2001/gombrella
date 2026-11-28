@@ -6,7 +6,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 )
 
-{{ $decorator := printf "%sWithPrometheus" .Interface.Name }}
+{{ $decorator := printf "%sWithMetrics" .Interface.Name }}
 {{ $metric := printf "%s_duration_seconds" (snake .Interface.Name) }}
 
 // {{$decorator}} records the duration and outcome of each server method.

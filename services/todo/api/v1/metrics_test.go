@@ -23,12 +23,12 @@ func TestServerMetrics(t *testing.T) {
 	const instance = "metrics-test"
 	registry := prometheus.NewRegistry()
 	for range 2 {
-		http := v1.NewTodoServiceHTTPServerWithPrometheus(metricsServer{}, instance, registry)
+		http := v1.NewTodoServiceHTTPServerWithMetrics(metricsServer{}, instance, registry)
 		if got, err := http.GetTodo(context.Background(), &v1.GetTodoRequest{Id: "test"}); err != nil || got.GetId() != "test" {
 			t.Fatalf("GetTodo = %v, %v; want the delegated response", got, err)
 		}
 	}
-	grpc := v1.NewTodoServiceServerWithPrometheus(metricsServer{}, instance, registry)
+	grpc := v1.NewTodoServiceServerWithMetrics(metricsServer{}, instance, registry)
 	if err := grpc.SyncTodos(nil); status.Code(err) != codes.Unimplemented {
 		t.Fatalf("SyncTodos error = %v; want Unimplemented", err)
 	}

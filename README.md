@@ -159,7 +159,7 @@ HTTP and gRPC Prometheus wrappers (including admin APIs). The app uses them
 for its Todo HTTP and gRPC registrations. The wrappers record handler
 duration and outcome in the supplied `prometheus.Registerer`, with an
 `interface` label matching the wrapped Go interface (for example, `interface="TodoServiceHTTPServer"`).
-`v1.NewTodoServiceServerWithPrometheus(todo, "todo", registry)` accepts
+`v1.NewTodoServiceServerWithMetrics(todo, "todo", registry)` accepts
 a registry created with `prometheus.NewRegistry()`. The app shares one
 registry across HTTP and gRPC. Streaming calls are measured until the
 handler returns, and requests rejected before the handler are not counted.
