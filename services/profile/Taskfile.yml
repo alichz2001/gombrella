@@ -18,11 +18,12 @@ tasks:
       - buf generate --template buf.gen.yaml --path services/profile/api
 
   generate:
-    desc: Regenerate Profile Ent models, internal clients, and metrics wrappers
+    desc: Regenerate Profile Ent models, internal clients, metrics, and tracing
     cmds:
       - task: ent
       - task: internal-client
       - task: metrics
+      - task: tracing
 
   ent:
     desc: Regenerate Profile Ent models
@@ -44,3 +45,14 @@ tasks:
       - '{{.GOWRAP}} -p ./api/v1 -i ProfileServiceServer -o api/v1/metrics_grpc.gen.go'
       - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceHTTPServer -o api/v1/admin/metrics_http.gen.go'
       - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceServer -o api/v1/admin/metrics_grpc.gen.go'
+
+  tracing:
+    desc: Regenerate Profile server and repository OpenTelemetry wrappers
+    vars:
+      GOWRAP: go run github.com/hexdigest/gowrap/cmd/gowrap@v1.5.0 gen -g -t ../../templates/gowrap/opentelemetry.tmpl
+    cmds:
+      - '{{.GOWRAP}} -p ./api/v1 -i ProfileServiceHTTPServer -o api/v1/tracing_http.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1 -i ProfileServiceServer -o api/v1/tracing_grpc.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceHTTPServer -o api/v1/admin/tracing_http.gen.go'
+      - '{{.GOWRAP}} -p ./api/v1/admin -i ProfileAdminServiceServer -o api/v1/admin/tracing_grpc.gen.go'
+      - '{{.GOWRAP}} -p ./biz -i ProfileRepo -v SpanKind=Internal -o data/tracing_repo.gen.go'

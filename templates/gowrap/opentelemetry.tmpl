@@ -1,0 +1,61 @@
+{{/* Adapted from GoWrap's OpenTelemetry template; see LICENSE. */}}
+import (
+	_otelcodes "go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
+)
+
+{{ $decorator := printf "%sWithTracing" .Interface.Name }}
+{{ $kind := or .Vars.SpanKind "Server" }}
+{{ $failure := ternary "RPC failed" "Operation failed" (eq $kind "Server") }}
+
+// {{$decorator}} traces calls to the wrapped {{.Interface.Name}}.
+type {{$decorator}} struct {
+	{{.Interface.Type}}
+	tracer trace.Tracer
+}
+
+var _ {{.Interface.Type}} = {{$decorator}}{}
+
+// New{{$decorator}} wraps base using the given tracer.
+func New{{$decorator}}(base {{.Interface.Type}}, tracer trace.Tracer) {{$decorator}} {
+	return {{$decorator}}{ {{.Interface.Name}}: base, tracer: tracer }
+}
+
+{{range $method := .Interface.Methods}}
+{{ $streamType := printf "%s%sStream" (downFirst $.Interface.Name) $method.Name }}
+{{ $stream := "" }}
+{{if not $method.AcceptsContext}}
+{{range $param := $method.Params}}
+{{if regexMatch `^grpc\.(Bidi|Client|Server)StreamingServer\[` $param.Type}}
+{{ $stream = $param.Name }}
+type {{$streamType}} struct {
+	{{$param.Type}}
+	ctx context.Context
+}
+
+func (s {{$streamType}}) Context() context.Context { return s.ctx }
+{{end}}
+{{end}}
+{{end}}
+{{/* Embed the private gRPC compatibility method rather than wrapping it. */}}
+{{if or $method.AcceptsContext $stream}}
+func (_d {{$decorator}}) {{$method.Declaration}} {
+	{{if $method.AcceptsContext}}
+	ctx, _span := _d.tracer.Start(ctx, "{{$.Interface.Name}}.{{$method.Name}}", trace.WithSpanKind(trace.SpanKind{{$kind}}))
+	{{else}}
+	ctx, _span := _d.tracer.Start({{$stream}}.Context(), "{{$.Interface.Name}}.{{$method.Name}}", trace.WithSpanKind(trace.SpanKind{{$kind}}))
+	{{$stream}} = {{$streamType}}{ {{$stream}}, ctx }
+	{{end}}
+	defer _span.End()
+	{{if $method.ReturnsError}}
+	defer func() {
+		if err != nil {
+			_span.RecordError(err)
+			_span.SetStatus(_otelcodes.Error, "{{$failure}}")
+		}
+	}()
+	{{end}}
+	{{$method.Pass (printf "_d.%s." $.Interface.Name)}}
+}
+{{end}}
+{{end}}

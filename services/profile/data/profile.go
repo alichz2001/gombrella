@@ -7,6 +7,7 @@ import (
 	"github.com/alichz2001/gombrella/services/profile/data/ent"
 	profileerrors "github.com/alichz2001/gombrella/services/profile/errors"
 	"github.com/google/uuid"
+	"go.opentelemetry.io/otel"
 )
 
 type profileRepo struct {
@@ -14,7 +15,7 @@ type profileRepo struct {
 }
 
 func NewProfileRepo(data *Data) biz.ProfileRepo {
-	return &profileRepo{data: data}
+	return NewProfileRepoWithTracing(&profileRepo{data: data}, otel.Tracer("github.com/alichz2001/gombrella/services/profile/data"))
 }
 
 func (r *profileRepo) FindByID(ctx context.Context, id uuid.UUID) (*biz.Profile, error) {

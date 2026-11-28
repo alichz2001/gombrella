@@ -8,6 +8,7 @@ import (
 	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 	"github.com/prometheus/client_golang/prometheus"
+	"go.opentelemetry.io/otel"
 )
 
 // NewGRPCServer new a gRPC app.
@@ -27,6 +28,7 @@ func NewGRPCServer(c *conf.Server, todo *service.TodoService, registerer prometh
 		opts = append(opts, grpc.Timeout(c.Grpc.Timeout.AsDuration()))
 	}
 	srv := grpc.NewServer(opts...)
-	v1.RegisterTodoServiceServer(srv, v1.NewTodoServiceServerWithPrometheus(todo, "todo", registerer))
+	measured := v1.NewTodoServiceServerWithPrometheus(todo, "todo", registerer)
+	v1.RegisterTodoServiceServer(srv, v1.NewTodoServiceServerWithTracing(measured, otel.Tracer(traceScope)))
 	return srv
 }

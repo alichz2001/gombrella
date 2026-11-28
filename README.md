@@ -146,7 +146,7 @@ task todo:all
 ```
 
 You can also run `task all` from `services/profile` or `services/todo`.
-Each service exposes `api`, `ent`, `internal-client`, and `metrics` tasks. For example,
+Each service exposes `api`, `ent`, `internal-client`, `metrics`, and `tracing` tasks. For example,
 `task profile:internal-client` regenerates only Profile's internal gRPC clients
 from the existing bindings. Service-level API generation leaves the combined
 OpenAPI document alone; run root `task api` to refresh it.
@@ -163,8 +163,17 @@ Prometheus can scrape the shared registry at `GET /metrics` on the HTTP
 server (port `8000` by default). The endpoint has no authentication, so
 restrict access to your monitoring network in production.
 
-Regenerate both services' Ent models, internal clients, and metrics wrappers,
-regenerate the app's Wire injector, and tidy the Go module:
+Run `task profile:tracing` or `task todo:tracing` to regenerate OpenTelemetry
+wrappers for HTTP, gRPC (including admin APIs), and repository interfaces. The constructors accept a
+`trace.Tracer`. They pass the span context to the handler, including through
+gRPC streams, and record returned errors. The app's Todo registrations use
+the global OpenTelemetry tracer provider, as do the Profile and Todo repository
+constructors. Repository calls create internal child spans when passed an
+active span context. No exporter or incoming trace header extraction is
+configured by default.
+
+Regenerate both services' Ent models, internal clients, metrics and tracing
+wrappers, regenerate the app's Wire injector, and tidy the Go module:
 
 ```bash
 task generate

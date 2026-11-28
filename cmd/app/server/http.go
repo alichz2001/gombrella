@@ -11,6 +11,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
 	"go.einride.tech/aip/fieldbehavior"
+	"go.opentelemetry.io/otel"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -39,7 +40,8 @@ func NewHTTPServer(c *conf.Server, todo *service.TodoService, registry *promethe
 		opts = append(opts, http.Timeout(c.Http.Timeout.AsDuration()))
 	}
 	srv := http.NewServer(opts...)
-	v1.RegisterTodoServiceHTTPServer(srv, v1.NewTodoServiceHTTPServerWithPrometheus(todo, "todo", registry))
+	measured := v1.NewTodoServiceHTTPServerWithPrometheus(todo, "todo", registry)
+	v1.RegisterTodoServiceHTTPServer(srv, v1.NewTodoServiceHTTPServerWithTracing(measured, otel.Tracer(traceScope)))
 	srv.Handle("/metrics", promhttp.HandlerFor(registry, promhttp.HandlerOpts{}))
 	return srv
 }
