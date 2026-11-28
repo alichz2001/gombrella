@@ -1,0 +1,29 @@
+name: gombrella-local
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: test
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../../services/todo/data/migrations/20261110000000_initial.sql:/docker-entrypoint-initdb.d/01-todo.sql:ro
+      - ../../services/profile/migrations/20261125000000_initial.sql:/docker-entrypoint-initdb.d/02-profile.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  jaeger:
+    image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686"
+      - "127.0.0.1:4318:4318"
+
+volumes:
+  postgres-data:

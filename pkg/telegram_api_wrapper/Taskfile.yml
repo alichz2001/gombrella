@@ -1,0 +1,12 @@
+version: '3'
+
+tasks:
+  generate:
+    desc: Generate Telegram Bot API Kratos HTTP bindings and wrappers
+    dir: '{{.TASKFILE_DIR}}/../..'
+    vars:
+      GOWRAP: go run github.com/hexdigest/gowrap/cmd/gowrap@v1.5.0 gen -g -p ./pkg/telegram_api_wrapper -i TelegramBotServiceHTTPClient
+    cmds:
+      - buf generate --template pkg/telegram_api_wrapper/buf.gen.yaml
+      - '{{.GOWRAP}} -t templates/gowrap/prometheus.tmpl -o pkg/telegram_api_wrapper/metrics_http.gen.go'
+      - '{{.GOWRAP}} -t templates/gowrap/opentelemetry.tmpl -v SpanKind=Client -o pkg/telegram_api_wrapper/tracing_http.gen.go'

@@ -3,6 +3,7 @@ inputs:
   - directory: .
     exclude_paths:
       - internal/conf
+      - pkg/telegram_api_wrapper/telegram.proto
 plugins:
   - local: ["go", "run", "google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11"]
     out: .

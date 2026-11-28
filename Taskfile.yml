@@ -1,6 +1,9 @@
 version: '3'
 
 includes:
+  telegram:
+    taskfile: ./pkg/telegram_api_wrapper/Taskfile.yml
+    dir: ./pkg/telegram_api_wrapper
   profile:
     taskfile: ./services/profile/Taskfile.yml
     dir: ./services/profile
@@ -42,6 +45,7 @@ tasks:
   generate:
     desc: Regenerate service code and app Wire, then tidy the Go module
     cmds:
+      - task: telegram:generate
       - task: profile:generate
       - task: todo:generate
       - task: wire

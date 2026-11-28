@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package telegram.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+
+option go_package = "github.com/alichz2001/gombrella/pkg/telegram_api_wrapper;telegram_api_wrapper";
+
+// Telegram Bot API (HTTPS/JSON), not MTProto. The client adds the bot token
+// prefix at transport time so credentials stay out of RPC messages.
+service TelegramBotService {
+  rpc GetMe(google.protobuf.Empty) returns (GetMeResponse) {
+    option (google.api.http) = {get: "/getMe"};
+  }
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse) {
+    option (google.api.http) = {post: "/sendMessage" body: "*"};
+  }
+  rpc GetUpdates(GetUpdatesRequest) returns (GetUpdatesResponse) {
+    option (google.api.http) = {post: "/getUpdates" body: "*"};
+  }
+}
+
+message SendMessageRequest {
+  // Numeric chat ID or a string such as "@channelusername".
+  google.protobuf.Value chat_id = 1;
+  string text = 2;
+  optional string parse_mode = 3;
+  optional bool disable_notification = 4;
+  optional bool protect_content = 5;
+  optional int32 message_thread_id = 6;
+}
+
+message GetUpdatesRequest {
+  optional int32 offset = 1;
+  optional int32 limit = 2;
+  optional int32 timeout = 3;
+  repeated string allowed_updates = 4;
+}
+
+message GetMeResponse {
+  bool ok = 1;
+  User result = 2;
+}
+
+message SendMessageResponse {
+  bool ok = 1;
+  Message result = 2;
+}
+
+message GetUpdatesResponse {
+  bool ok = 1;
+  repeated Update result = 2;
+}
+
+message ErrorResponse {
+  bool ok = 1;
+  int32 error_code = 2;
+  string description = 3;
+  ResponseParameters parameters = 4;
+}
+
+message ResponseParameters {
+  optional int64 migrate_to_chat_id = 1;
+  optional int32 retry_after = 2;
+}
+
+message User {
+  int64 id = 1;
+  bool is_bot = 2;
+  string first_name = 3;
+  optional string last_name = 4;
+  optional string username = 5;
+  optional string language_code = 6;
+}
+
+message Chat {
+  int64 id = 1;
+  string type = 2;
+  optional string title = 3;
+  optional string username = 4;
+  optional string first_name = 5;
+  optional string last_name = 6;
+}
+
+message Message {
+  int32 message_id = 1;
+  User from = 2;
+  int64 date = 3;
+  Chat chat = 4;
+  optional string text = 5;
+  optional string caption = 6;
+}
+
+// shortcut: only message updates are typed; add variants when the app uses them.
+message Update {
+  int32 update_id = 1;
+  Message message = 2;
+  Message edited_message = 3;
+  Message channel_post = 4;
+  Message edited_channel_post = 5;
+}

@@ -2,5 +2,6 @@ version: v2
 modules:
   - path: services
   - path: internal
+  - path: pkg/telegram_api_wrapper
 deps:
   - buf.build/googleapis/googleapis

@@ -3,6 +3,7 @@ inputs:
   - directory: .
     exclude_paths:
       - internal/conf
+      - pkg/telegram_api_wrapper/telegram.proto
 plugins:
   - local: ["go", "run", "github.com/google/gnostic/cmd/protoc-gen-openapi@v0.7.1"]
     out: doc/swagger

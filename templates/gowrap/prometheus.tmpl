@@ -9,7 +9,7 @@ import (
 {{ $decorator := printf "%sWithMetrics" .Interface.Name }}
 {{ $metric := printf "%s_duration_seconds" (snake .Interface.Name) }}
 
-// {{$decorator}} records the duration and outcome of each server method.
+// {{$decorator}} records the duration and outcome of each method.
 type {{$decorator}} struct {
 	{{.Interface.Type}}
 	instanceName string
