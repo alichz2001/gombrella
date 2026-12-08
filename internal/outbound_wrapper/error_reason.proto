@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package outbound;
+
+option go_package = "github.com/alichz2001/gombrella/internal/outbound_wrapper;outbound_wrapper";
+
+enum ErrorReason {
+  OUTBOUND_UNSPECIFIED = 0;
+  OUTBOUND_UNAVAILABLE = 1;
+  OUTBOUND_DEADLINE_EXCEEDED = 2;
+  OUTBOUND_CANCELED = 3;
+  OUTBOUND_RATE_LIMITED = 4;
+  OUTBOUND_AUTH_FAILED = 5;
+  OUTBOUND_INVALID_RESPONSE = 6;
+  OUTBOUND_UNKNOWN = 7;
+}
