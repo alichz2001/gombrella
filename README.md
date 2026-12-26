@@ -336,6 +336,15 @@ stream:
 TEST_NATS_URL=nats://127.0.0.1:4223 go test ./internal/eventbus -run NATS
 ```
 
+`cmd/eventbench` measures bus throughput for either driver. With `-driver nats`
+it deletes and recreates the `todo_todo_created` stream, so point it at a NATS
+server whose data you don't need:
+
+```bash
+go run ./cmd/eventbench -db "$DATABASE_SOURCE" -n 20000
+go run ./cmd/eventbench -db "$DATABASE_SOURCE" -driver nats -nats nats://127.0.0.1:14222
+```
+
 Default local ports are configured in `configs/config.yaml`:
 
 - HTTP: `0.0.0.0:8000`
