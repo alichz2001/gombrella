@@ -7,6 +7,7 @@ import (
 
 	"github.com/alichz2001/gombrella/cmd/app/server"
 	"github.com/alichz2001/gombrella/internal/conf"
+	"github.com/alichz2001/gombrella/internal/eventbus"
 
 	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3"
@@ -36,7 +37,7 @@ func init() {
 	flag.StringVar(&flagconf, "conf", "./configs", "config path, eg: -conf config.yaml")
 }
 
-func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, _ server.HTTPServer, _ server.GRPCServer) *kratos.App {
+func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, er *eventbus.Router, _ server.HTTPServer, _ server.GRPCServer, _ server.EventsServer) *kratos.App {
 	return kratos.New(
 		kratos.ID(id),
 		kratos.Name(Name),
@@ -46,6 +47,7 @@ func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, _ server.HTTP
 		kratos.Server(
 			gs,
 			hs,
+			er,
 		),
 	)
 }
@@ -81,7 +83,7 @@ func main() {
 		panic(err)
 	}
 
-	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Tracing, logger)
+	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Tracing, bc.Events, logger)
 	if err != nil {
 		panic(err)
 	}

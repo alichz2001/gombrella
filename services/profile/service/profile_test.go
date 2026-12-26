@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"testing"
 
 	"github.com/alichz2001/gombrella/services/profile/api"
@@ -32,7 +33,7 @@ func TestGetProfile(t *testing.T) {
 		}
 		return &biz.Profile{ID: id, Username: "alice"}, nil
 	})
-	public := NewProfileService(biz.NewProfileUsecase(repo))
+	public := NewProfileService(biz.NewProfileUsecase(repo, slog.New(slog.DiscardHandler)))
 	adminService := NewProfileAdminService(public)
 	for name, get := range map[string]func(context.Context, *v1.GetProfileRequest) (*api.Profile, error){
 		"public": public.GetProfile,

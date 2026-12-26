@@ -3,6 +3,9 @@ package data
 import (
 	"context"
 
+	"github.com/ThreeDotsLabs/watermill"
+	"github.com/alichz2001/gombrella/internal/eventbus/outbox"
+
 	"github.com/alichz2001/gombrella/services/todo/biz"
 	ent2 "github.com/alichz2001/gombrella/services/todo/data/ent"
 	todo2 "github.com/alichz2001/gombrella/services/todo/data/ent/todo"
@@ -35,13 +38,16 @@ type todoRepo struct {
 	data *Data
 }
 
-// NewTodoRepo creates a new TodoRepo instance.
+// NewTodoRepo creates a new TodoRepo that stores its events in todo.outbox.
+// Tracing is outermost, so the span covers the tx and the outbox write.
 func NewTodoRepo(data *Data, provider trace.TracerProvider) biz.TodoRepo {
-	return NewTodoRepoWithTracing(&todoRepo{data: data}, provider.Tracer("github.com/alichz2001/gombrella/services/todo/data"))
+	repo := NewTodoRepoWithOutbox(&todoRepo{data: data}, outbox.NewTransactor(data.SQL()), outbox.NewStore("todo", watermill.NewSlogLogger(nil)))
+	registerTodoEvents(repo.Events())
+	return NewTodoRepoWithTracing(repo, provider.Tracer("github.com/alichz2001/gombrella/services/todo/data"))
 }
 
 func (r *todoRepo) FindByID(ctx context.Context, id uuid.UUID) (*model.Todo, error) {
-	po, err := r.data.db.Todo.Query().
+	po, err := r.data.DB(ctx).Todo.Query().
 		Where(todo2.IDEQ(id), todo2.StatusEQ(model.TodoStatusActive)).
 		Only(ctx)
 	if err != nil {
@@ -66,7 +72,7 @@ func (r *todoRepo) ListTodos(ctx context.Context, opts ...biz.ListOption) ([]*mo
 	// returned in a different order per query, duplicating or skipping records
 	// across pages. UUIDv7 ids are time-ordered, so id alone is a sensible
 	// default when the caller asks for nothing.
-	pos, err := r.data.db.Todo.Query().
+	pos, err := r.data.DB(ctx).Todo.Query().
 		Where(todo2.StatusEQ(model.TodoStatusActive)).
 		Where(ents.ApplyFilter(options.Filter)).
 		Order(ents.ApplyOrderBy(options.OrderBy), todo2.ByID()).
@@ -84,7 +90,7 @@ func (r *todoRepo) ListTodos(ctx context.Context, opts ...biz.ListOption) ([]*mo
 }
 
 func (r *todoRepo) CreateTodo(ctx context.Context, t *model.Todo) (*model.Todo, error) {
-	po, err := r.data.db.Todo.Create().
+	po, err := r.data.DB(ctx).Todo.Create().
 		SetTitle(t.Title).
 		SetContent(t.Content).
 		SetCompleted(t.Completed).
@@ -98,7 +104,7 @@ func (r *todoRepo) CreateTodo(ctx context.Context, t *model.Todo) (*model.Todo, 
 
 func (r *todoRepo) UpdateTodo(ctx context.Context, t *model.Todo) (*model.Todo, error) {
 	// status is not updatable here: it moves only through DeleteTodo.
-	po, err := r.data.db.Todo.UpdateOneID(t.ID).
+	po, err := r.data.DB(ctx).Todo.UpdateOneID(t.ID).
 		Where(todo2.StatusEQ(model.TodoStatusActive)).
 		SetTitle(t.Title).
 		SetContent(t.Content).
@@ -116,7 +122,7 @@ func (r *todoRepo) UpdateTodo(ctx context.Context, t *model.Todo) (*model.Todo, 
 // DeleteTodo soft-deletes a todo by flipping its status to deleted. The row is
 // kept so it stays auditable, and every read path filters it out.
 func (r *todoRepo) DeleteTodo(ctx context.Context, id uuid.UUID) error {
-	affected, err := r.data.db.Todo.Update().
+	affected, err := r.data.DB(ctx).Todo.Update().
 		Where(todo2.IDEQ(id), todo2.StatusEQ(model.TodoStatusActive)).
 		SetStatus(model.TodoStatusDeleted).
 		Save(ctx)

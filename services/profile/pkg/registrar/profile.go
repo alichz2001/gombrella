@@ -13,4 +13,5 @@ var ProviderSet_ProfileModule = wire.NewSet(
 	service.ProviderSet,
 	ProviderSet_RegistrarProfileHTTP,
 	ProviderSet_RegistrarProfileGRPC,
+	ProviderSet_RegistrarProfileEvents,
 )

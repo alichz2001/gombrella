@@ -18,11 +18,12 @@ tasks:
       - buf generate --template buf.gen.yaml --path services/todo/api --path services/todo/event
 
   generate:
-    desc: Regenerate Todo Ent models, internal clients, metrics, and tracing
+    desc: Regenerate Todo Ent models, internal clients, metrics, outbox, and tracing
     cmds:
       - task: ent
       - task: internal-client
       - task: metrics
+      - task: outbox
       - task: tracing
 
   ent:
@@ -45,6 +46,13 @@ tasks:
       - '{{.GOWRAP}} -p ./api/v1 -i TodoServiceServer -o api/v1/metrics_grpc.gen.go'
       - '{{.GOWRAP}} -p ./api/v1/admin -i TodoAdminServiceHTTPServer -o api/v1/admin/metrics_http.gen.go'
       - '{{.GOWRAP}} -p ./api/v1/admin -i TodoAdminServiceServer -o api/v1/admin/metrics_grpc.gen.go'
+
+  outbox:
+    desc: Regenerate Todo repository outbox wrappers
+    vars:
+      GOWRAP: go run github.com/hexdigest/gowrap/cmd/gowrap@v1.5.0 gen -g
+    cmds:
+      - '{{.GOWRAP}} -t ../../templates/gowrap/outbox.tmpl -p ./biz -i TodoRepo -o data/outbox_repo.gen.go'
 
   tracing:
     desc: Regenerate Todo server and repository OpenTelemetry wrappers

@@ -21,7 +21,7 @@ func TestTodoRepoTracing(t *testing.T) {
 	ctx, parent := tp.Tracer("test").Start(context.Background(), "parent")
 	defer parent.End()
 	// The invalid limit returns before accessing the database.
-	_, err := NewTodoRepo(nil, tp).ListTodos(ctx, biz.ListLimit(0))
+	_, err := NewTodoRepo(&Data{}, tp).ListTodos(ctx, biz.ListLimit(0))
 	if !errors.Is(err, todoerrors.ErrTodoInvalidArgument) {
 		t.Fatalf("ListTodos returned %v, want invalid argument", err)
 	}

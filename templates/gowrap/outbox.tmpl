@@ -1,0 +1,122 @@
+{{/* Transactional-outbox repo decorator; see doc/plans/eda.md §4. */}}
+import (
+	"fmt"
+
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+
+	"github.com/alichz2001/gombrella/internal/eventbus"
+	"github.com/alichz2001/gombrella/internal/eventbus/outbox"
+)
+
+{{ $decorator := printf "%sWithOutbox" .Interface.Name }}
+{{ $events := printf "%sEvents" .Interface.Name }}
+
+// {{$decorator}} stores the events registered for a method in the same
+// transaction as the wrapped {{.Interface.Name}} call.
+type {{$decorator}} struct {
+	{{.Interface.Type}}
+	tx     outbox.Transactor
+	store  outbox.Store
+	events *{{$events}}
+}
+
+var _ {{.Interface.Type}} = (*{{$decorator}})(nil)
+
+// New{{$decorator}} wraps base; register events through Events().
+func New{{$decorator}}(base {{.Interface.Type}}, tx outbox.Transactor, store outbox.Store) *{{$decorator}} {
+	return &{{$decorator}}{ {{.Interface.Name}}: base, tx: tx, store: store, events: &{{$events}}{} }
+}
+
+// Events returns the per-method event registrations.
+func (_d *{{$decorator}}) Events() *{{$events}} { return _d.events }
+
+// {{$events}} holds one registration set per method that takes a context and returns an error.
+type {{$events}} struct {
+{{- range $method := .Interface.Methods}}
+{{- if and $method.AcceptsContext $method.ReturnsError}}
+	{{downFirst $method.Name}} {{$.Interface.Name}}{{$method.Name}}Events
+{{- end}}
+{{- end}}
+}
+
+{{range $method := .Interface.Methods}}
+{{/* Without ctx or error there is no tx to join or failure to report: the embedded base serves it. */}}
+{{if and $method.AcceptsContext $method.ReturnsError}}
+{{ $prefix := printf "%s%s" $.Interface.Name $method.Name }}
+{{ $outs := list }}{{ $outNames := list }}
+{{range $r := $method.Results}}{{if ne $r.Type "error"}}
+{{ $outs = append $outs (printf "%s %s" $r.Name $r.Type) }}{{ $outNames = append $outNames $r.Name }}
+{{end}}{{end}}
+{{ $args := $outs }}{{ $argNames := $outNames }}
+{{if not $outs}}
+{{range $i, $p := $method.Params}}{{if gt $i 0}}
+{{ $args = append $args (printf "%s %s" $p.Name $p.Type) }}{{ $argNames = append $argNames $p.Pass }}
+{{end}}{{end}}
+{{end}}
+
+// {{$method.Name}} returns the {{$method.Name}} event registrations.
+func (_e *{{$events}}) {{$method.Name}}() *{{$prefix}}Events { return &_e.{{downFirst $method.Name}} }
+
+// {{$prefix}}Builder builds an event after a successful {{$method.Name}}.
+// Returning a nil event skips it.
+type {{$prefix}}Builder func(ctx context.Context{{range $args}}, {{.}}{{end}}) (eventbus.Event, error)
+
+// {{$prefix}}Events holds the builders registered for {{$method.Name}}.
+type {{$prefix}}Events struct {
+	names    []protoreflect.FullName
+	builders []{{$prefix}}Builder
+}
+
+// RegisterEvent adds a builder whose events must be of the prototype's type.
+// It panics when the prototype is not a valid event.
+func (_h *{{$prefix}}Events) RegisterEvent(prototype eventbus.Event, build {{$prefix}}Builder) *{{$prefix}}Events {
+	if err := eventbus.Validate(prototype); err != nil {
+		panic(err)
+	}
+	_h.names = append(_h.names, proto.MessageName(prototype))
+	_h.builders = append(_h.builders, build)
+	return _h
+}
+
+func (_d *{{$decorator}}) {{$method.Declaration}} {
+	_h := &_d.events.{{downFirst $method.Name}}
+	if len(_h.builders) == 0 {
+		{{$method.Pass (printf "_d.%s." $.Interface.Name)}}
+	}
+	err = _d.tx.InTx(ctx, func(ctx context.Context) (err error) {
+		{{$method.ResultsNames}} = _d.{{$.Interface.Name}}.{{$method.Call}}
+		if err != nil {
+			return err
+		}
+		_evs := make([]eventbus.Event, 0, len(_h.builders))
+		for _i, _build := range _h.builders {
+			_ev, _err := _build(ctx{{range $argNames}}, {{.}}{{end}})
+			if _err != nil {
+				return _err
+			}
+			if _ev == nil || !_ev.ProtoReflect().IsValid() {
+				continue
+			}
+			if _n := proto.MessageName(_ev); _n != _h.names[_i] {
+				return fmt.Errorf("outbox: {{$.Interface.Name}}.{{$method.Name}} built %s, registered as %s", _n, _h.names[_i])
+			}
+			_evs = append(_evs, _ev)
+		}
+		if len(_evs) == 0 {
+			return nil
+		}
+		return _d.store.Store(ctx, _evs...)
+	})
+	{{if $outNames}}
+	if err != nil {
+		// The write was rolled back, so its results must not leak.
+		{{- range $r := $method.Results}}{{if ne $r.Type "error"}}
+		{{$r.Name}} = *new({{$r.Type}})
+		{{- end}}{{end}}
+	}
+	{{end}}
+	return
+}
+{{end}}
+{{end}}

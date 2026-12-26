@@ -14,6 +14,7 @@ var ProviderSet_TodoModule = wire.NewSet(
 	service.ProviderSet,
 	ProviderSet_RegistrarTodoHTTP,
 	ProviderSet_RegistrarTodoGRPC,
+	ProviderSet_RegistrarTodoOutbox,
 )
 
 var ProviderSet_TodoModuleDeps = wire.NewSet(

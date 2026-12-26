@@ -276,6 +276,38 @@ It is not an upgrade migration for an existing deployment. Commit SQL migrations
 and `atlas.sum` together. Startup `auto_migrate` is disabled by default: Ent does
 not create native PostgreSQL enum types, so SQL migrations must run first.
 
+### Events
+
+`configs/config.yaml` has an `events:` block: `driver` (`gochannel` for tests,
+`postgres` or `nats` for the bus), `postgres.poll_interval` (how often each
+module's outbox forwarder polls; applies to every driver), `nats.url`, and
+`disabled_forwarders` (module names whose outbox forwarder does not run).
+Every driver keeps the transactional outbox in PostgreSQL; the driver only
+decides where the forwarder publishes and where consumers read.
+
+With `nats`, each topic is a JetStream stream named after it with dots turned
+into underscores (`todo.todo.created` → `todo_todo_created`), created on first
+publish or subscribe. Each consumer group gets one durable consumer per topic
+(`<group>__<stream>`), so a restarted group resumes after its last ack and
+replicas of a module share its messages. Streams keep messages until you set
+limits on them. Start the local server (JetStream on, host port 4223) with:
+
+```bash
+docker compose -f deployment/local/compose.yaml up -d nats
+```
+
+Switching an existing setup from `postgres` to `nats` doesn't move old events:
+the forwarders publish only events not yet forwarded, and anything already on
+the PostgreSQL bus tables stays there.
+Each module's outbox tables (`<module>.outbox` and `<module>.outbox_offsets`)
+are created at startup if missing, so they need no SQL migration; the module's
+schema itself still comes from its migrations. With `postgres`, bus topic tables are auto-created in the `public` schema (dev
+shortcut). A bus table created before the BYTEA payload fix (JSON payload) must
+be dropped: `public."watermill_todo.todo.created"` and
+`public."watermill_offsets_todo.todo.created"`.
+`task todo:generate` also generates the outbox repo wrapper
+(`services/todo/data/outbox_repo.gen.go`).
+
 Domain and persistence enum values are strings matching protobuf enum names.
 Protobuf keeps numeric wire values (for compatibility) and uses the names in
 JSON. Service conversions use generated name lookup maps, not switches.
@@ -295,6 +327,13 @@ from a same-named `public.todo` table. The test user needs `CREATEDB` permission
 
 ```bash
 TEST_DATABASE_SOURCE="$DATABASE_SOURCE" go test ./services/todo/data -run Postgres
+```
+
+The NATS driver test runs against a JetStream server and cleans up its own
+stream:
+
+```bash
+TEST_NATS_URL=nats://127.0.0.1:4223 go test ./internal/eventbus -run NATS
 ```
 
 Default local ports are configured in `configs/config.yaml`:
