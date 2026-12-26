@@ -18,5 +18,9 @@ var ProviderSet = wire.NewSet(
 	HTTPServerFinalInjector,
 	GRPCServerFinalInjector,
 	EventsServerFinalInjector,
+	NATSServerFinalInjector,
+	NewNATSConn,
+	NewNATSPool,
+	NewNATSDecoder,
 	NewTracer,
 )

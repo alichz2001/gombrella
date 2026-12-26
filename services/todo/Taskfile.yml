@@ -18,10 +18,11 @@ tasks:
       - buf generate --template buf.gen.yaml --path services/todo/api --path services/todo/event
 
   generate:
-    desc: Regenerate Todo Ent models, internal clients, metrics, outbox, and tracing
+    desc: Regenerate Todo Ent models, internal and NATS clients, metrics, outbox, and tracing
     cmds:
       - task: ent
       - task: internal-client
+      - task: nats-client
       - task: metrics
       - task: outbox
       - task: tracing
@@ -36,6 +37,12 @@ tasks:
     cmds:
       - go run ../../pkg/service_internal_deligator -wire -package v1 -pkg ./api/v1 -out pkg/internal_client/v1/todo.go
       - go run ../../pkg/service_internal_deligator -wire -package admin -pkg ./api/v1/admin -out pkg/internal_client/v1/admin/todo.go
+
+  nats-client:
+    desc: Regenerate Todo NATS request-reply clients and servers
+    cmds:
+      - go run ../../pkg/service_nats_deligator -package v1 -pkg ./api/v1 -out pkg/nats_rpc/v1/todo.go
+      - go run ../../pkg/service_nats_deligator -package admin -pkg ./api/v1/admin -out pkg/nats_rpc/v1/admin/todo.go
 
   metrics:
     desc: Regenerate Todo HTTP and gRPC Prometheus wrappers

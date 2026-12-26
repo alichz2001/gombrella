@@ -32,11 +32,12 @@ Thumbs.db
 *.log
 bin/
 
-# Generated Go code (protobuf, Wire, GoWrap, and internal clients)
+# Generated Go code (protobuf, Wire, GoWrap, and internal and NATS clients)
 *.pb.go
 *.gen.go
 wire_gen.go
 /services/*/pkg/internal_client/**/*.go
+/services/*/pkg/nats_rpc/**/*.go
 
 # Generated OpenAPI document
 /doc/swagger/openapi.yaml

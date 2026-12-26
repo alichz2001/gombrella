@@ -5,6 +5,10 @@ server:
   grpc:
     addr: 0.0.0.0:9000
     timeout: 1s
+  nats:
+    # Worker pool of each service answering over NATS. 0 means the default.
+    workers: 64
+    backlog: 256
 tracing:
   # Set to http://localhost:4318/v1/traces for a local OTLP/HTTP collector.
   endpoint: "http://127.0.0.1:4318/v1/traces"
@@ -15,6 +19,7 @@ events:
   postgres:
     poll_interval: 1s
   nats:
+    # Also carries the calls between services, whatever the driver.
     url: nats://127.0.0.1:4223
 data:
   database:

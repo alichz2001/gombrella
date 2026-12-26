@@ -8,8 +8,12 @@ task all
 go run ./cmd/app -conf deployment/local/config.yaml
 ```
 
-Compose runs PostgreSQL and Jaeger. The Go app runs on the host and exports
-traces directly to Jaeger via OTLP/HTTP; no separate collector is needed.
+Compose runs PostgreSQL, NATS and Jaeger. The app serves the profile services over
+NATS and todo calls profile there, so it needs NATS to start. To make todo call
+profile in process instead, use `ProviderSet_ProfileInProcess` in
+`ProviderSet_TodoModuleDeps` (`services/todo/pkg/registrar/todo.go`) and run
+`task wire`; the app still serves profile over NATS. The Go app runs on the host and
+exports traces directly to Jaeger via OTLP/HTTP; no separate collector is needed.
 
 In another terminal, make a request:
 

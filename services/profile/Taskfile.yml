@@ -18,10 +18,11 @@ tasks:
       - buf generate --template buf.gen.yaml --path services/profile/api
 
   generate:
-    desc: Regenerate Profile Ent models, internal clients, metrics, and tracing
+    desc: Regenerate Profile Ent models, internal and NATS clients, metrics, and tracing
     cmds:
       - task: ent
       - task: internal-client
+      - task: nats-client
       - task: metrics
       - task: tracing
 
@@ -36,6 +37,12 @@ tasks:
       - task: client-tracing
       - go run ../../pkg/service_internal_deligator -wire -with-tracer -package v1 -pkg ./api/v1 -out pkg/internal_client/api/v1/profile.go
       - go run ../../pkg/service_internal_deligator -wire -package admin -pkg ./api/v1/admin -out pkg/internal_client/api/v1/admin/profile.go
+
+  nats-client:
+    desc: Regenerate Profile NATS request-reply clients and servers
+    cmds:
+      - go run ../../pkg/service_nats_deligator -package v1 -pkg ./api/v1 -out pkg/nats_rpc/v1/profile.go
+      - go run ../../pkg/service_nats_deligator -package admin -pkg ./api/v1/admin -out pkg/nats_rpc/v1/admin/profile.go
 
   metrics:
     desc: Regenerate Profile HTTP and gRPC Prometheus wrappers

@@ -36,7 +36,7 @@ message Events {
   Postgres postgres = 2;
   // Module names whose outbox forwarder does not run. Default: all forwarders on.
   repeated string disabled_forwarders = 3;
-  // Settings for the "nats" driver.
+  // Settings for the "nats" driver. The url also carries calls between services.
   Nats nats = 4;
 }
 
@@ -51,8 +51,16 @@ message Server {
     string addr = 2;
     google.protobuf.Duration timeout = 3;
   }
+  // Worker pool of each service answering over NATS.
+  message Nats {
+    // Calls handled at once. 0 means 64.
+    int32 workers = 1;
+    // Calls that may wait for a worker before new ones are refused. 0 means 256.
+    int32 backlog = 2;
+  }
   HTTP http = 1;
   GRPC grpc = 2;
+  Nats nats = 3;
 }
 
 message Data {

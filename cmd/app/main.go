@@ -37,7 +37,7 @@ func init() {
 	flag.StringVar(&flagconf, "conf", "./configs", "config path, eg: -conf config.yaml")
 }
 
-func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, er *eventbus.Router, _ server.HTTPServer, _ server.GRPCServer, _ server.EventsServer) *kratos.App {
+func newApp(logger *slog.Logger, gs *grpc.Server, hs *http.Server, er *eventbus.Router, _ server.HTTPServer, _ server.GRPCServer, _ server.EventsServer, _ server.NATSServer) *kratos.App {
 	return kratos.New(
 		kratos.ID(id),
 		kratos.Name(Name),
