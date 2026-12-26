@@ -9,6 +9,13 @@ tracing:
   # Set to http://localhost:4318/v1/traces for a local OTLP/HTTP collector.
   endpoint: "http://127.0.0.1:4318/v1/traces"
   service_name: gombrella
+events:
+  # postgres | nats (start NATS with deployment/local/compose.yaml) | gochannel (tests only)
+  driver: postgres
+  postgres:
+    poll_interval: 1s
+  nats:
+    url: nats://127.0.0.1:4223
 data:
   database:
     driver: postgres

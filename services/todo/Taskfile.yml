@@ -15,7 +15,7 @@ tasks:
     desc: Regenerate Todo API bindings
     dir: '{{.TASKFILE_DIR}}/../..'
     cmds:
-      - buf generate --template buf.gen.yaml --path services/todo/api
+      - buf generate --template buf.gen.yaml --path services/todo/api --path services/todo/event
 
   generate:
     desc: Regenerate Todo Ent models, internal clients, metrics, and tracing

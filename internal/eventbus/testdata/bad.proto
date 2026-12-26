@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package eventbus.testdata;
+
+import "share_proto/event/v1/metadata.proto";
+import "share_proto/event/v1/options.proto";
+
+option go_package = "github.com/alichz2001/gombrella/internal/eventbus/testdata;testdata";
+
+// BadEvent has the (event) option but carries metadata as field 2; Validate must reject it.
+message BadEvent {
+  option (.share.event.v1.event) = {topic: "bad.bad.happened" version: "1.0.0" aggregate: "bad"};
+  string pad = 1;
+  .share.event.v1.EventMetadata metadata = 2;
+}

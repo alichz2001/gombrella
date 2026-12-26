@@ -19,6 +19,21 @@ services:
       timeout: 3s
       retries: 15
 
+  nats:
+    image: nats:2.12-alpine
+    # -js turns on JetStream; streams are stored in the nats-data volume.
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "127.0.0.1:4223:4222"
+      - "127.0.0.1:8223:8222"
+    volumes:
+      - nats-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8222/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
   jaeger:
     image: cr.jaegertracing.io/jaegertracing/jaeger:2.23.0
     ports:
@@ -27,3 +42,4 @@ services:
 
 volumes:
   postgres-data:
+  nats-data:

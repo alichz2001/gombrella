@@ -39,6 +39,16 @@ jobs:
           go install github.com/go-task/task/v3/cmd/task@latest
           task init all
 
+      - name: Check event contract compatibility
+        run: |
+          # buf errors when --path matches nothing in the base, so skip until main has the contracts.
+          git fetch --depth=1 origin main
+          if git ls-tree -d --name-only FETCH_HEAD services/todo/event | grep -q .; then
+            buf breaking --against "https://github.com/${{ github.repository }}.git#branch=main" --path services/todo/event
+          else
+            echo "no event contracts on main yet; skipping"
+          fi
+
       - name: Build
         run: go build -v ./...
 

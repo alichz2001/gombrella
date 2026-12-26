@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package share.event.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/alichz2001/gombrella/internal/share_proto/event/v1;sharev1";
+
+// EventOptions marks a message as a domain event and declares its contract.
+message EventOptions {
+  // Topic is "<svc>.<aggregate>.<past-tense-verb>", e.g. "todo.todo.created".
+  string topic = 1;
+  // Version is the schema version, e.g. "1.0.0".
+  string version = 2;
+  // Aggregate is the aggregate type the event belongs to, e.g. "todo".
+  string aggregate = 3;
+  // Ttl is the default lifetime used to set expire_at. Empty or "0s" means the event never expires.
+  string ttl = 4;
+}
+
+extend google.protobuf.MessageOptions {
+  EventOptions event = 50001;
+}

@@ -9,12 +9,35 @@ message Bootstrap {
   Server server = 1;
   Data data = 2;
   Tracing tracing = 3;
+  Events events = 4;
 }
 
 message Tracing {
   // OTLP/HTTP URL. Leave empty to disable trace export.
   string endpoint = 1;
   string service_name = 2;
+}
+
+message Events {
+  message Postgres {
+    // How often the outbox forwarder polls for unpublished events. Applies to
+    // every driver: the outbox is always in PostgreSQL.
+    google.protobuf.Duration poll_interval = 1;
+  }
+  message Nats {
+    // JetStream-enabled NATS server, e.g. nats://127.0.0.1:4223.
+    string url = 1;
+  }
+  // Event bus driver: "gochannel" (in-process), "postgres" (bus tables in
+  // PostgreSQL) or "nats" (NATS JetStream). The outbox is PostgreSQL for all.
+  // With "gochannel", events with no in-process subscriber are dropped: tests only.
+  string driver = 1;
+  // Settings for the "postgres" driver.
+  Postgres postgres = 2;
+  // Module names whose outbox forwarder does not run. Default: all forwarders on.
+  repeated string disabled_forwarders = 3;
+  // Settings for the "nats" driver.
+  Nats nats = 4;
 }
 
 message Server {

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package share.event.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/alichz2001/gombrella/internal/share_proto/event/v1;sharev1";
+
+// EventMetadata is the same on every event; each event message carries it as field 1.
+message EventMetadata {
+  string id = 1;                              // UUIDv7, the idempotency key for the inbox
+  string type = 2;                            // full proto name, e.g. "todo.event.v1.TodoCreated"
+  string version = 3;                         // schema version from the (event) option, e.g. "1.0.0"
+  string source = 4;                          // producing module, e.g. "todo"
+  string topic = 5;                           // from the (event) option
+  google.protobuf.Timestamp occurred_at = 6;  // when the domain fact happened (set by the builder, default now)
+  google.protobuf.Timestamp created_at = 7;   // when the event was stored in the outbox
+  google.protobuf.Timestamp expire_at = 8;    // optional; expired events are dropped by the forwarder and the consumer
+  string aggregate_type = 9;                  // e.g. "todo"
+  string aggregate_id = 10;                   // used as the partition and ordering key on brokers
+  string correlation_id = 11;                 // the request or flow this event belongs to
+  string causation_id = 12;                   // ID of the event or command that caused this one
+  string traceparent = 13;                    // W3C trace context, so a consumer span links to the producer
+  map<string, string> attributes = 14;        // free-form extension; never business data
+}

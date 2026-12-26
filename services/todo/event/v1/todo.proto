@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package todo.event.v1;
+
+import "share_proto/event/v1/metadata.proto";
+import "share_proto/event/v1/options.proto";
+import "todo/api/todo.proto";
+
+option go_package = "github.com/alichz2001/gombrella/services/todo/event/v1;todoeventv1";
+
+// Leading dots: todo.share (imported Todo package) would otherwise shadow share.*.
+message TodoCreatedEvent {
+  option (.share.event.v1.event) = {topic: "todo.todo.created" version: "1.0.0" aggregate: "todo" ttl: "0s"};
+  .share.event.v1.EventMetadata metadata = 1;
+  todo.share.Todo todo = 2;
+}
+
+message TodoUpdatedEvent {
+  option (.share.event.v1.event) = {topic: "todo.todo.updated" version: "1.0.0" aggregate: "todo" ttl: "0s"};
+  .share.event.v1.EventMetadata metadata = 1;
+  todo.share.Todo todo = 2;
+}
+
+message TodoDeletedEvent {
+  option (.share.event.v1.event) = {topic: "todo.todo.deleted" version: "1.0.0" aggregate: "todo" ttl: "0s"};
+  .share.event.v1.EventMetadata metadata = 1;
+  string todo_id = 2;
+}
