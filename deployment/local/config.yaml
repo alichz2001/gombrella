@@ -2,6 +2,8 @@ server:
   http:
     addr: 127.0.0.1:8000
     timeout: 1s
+    # Built by `task docs:build`; served at /doc/ec/.
+    event_catalog_dir: ./internal/eventcatalog/_site/dist
   grpc:
     addr: 127.0.0.1:9000
     timeout: 1s

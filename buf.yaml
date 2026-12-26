@@ -2,6 +2,9 @@ version: v2
 modules:
   - path: services
   - path: internal
+    # EventCatalog build project; its node_modules ships unrelated .proto files.
+    excludes:
+      - internal/eventcatalog/_site
   - path: pkg/telegram_api_wrapper
 deps:
   - buf.build/googleapis/googleapis

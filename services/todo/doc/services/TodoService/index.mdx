@@ -1,0 +1,26 @@
+---
+id: TodoService
+name: Todo service
+version: 1.0.0
+summary: HTTP and gRPC API for todo items. Emits todo lifecycle events through its transactional outbox.
+sends:
+  - id: TodoCreatedEvent
+    version: 1.0.0
+  - id: TodoUpdatedEvent
+    version: 1.0.0
+  - id: TodoDeletedEvent
+    version: 1.0.0
+---
+
+`TodoService` serves `services/todo/api/v1/todo.proto` over HTTP and gRPC.
+
+| Repo call | Event | Topic |
+|---|---|---|
+| `CreateTodo` | `TodoCreatedEvent` | `todo.todo.created` |
+| `UpdateTodo` | `TodoUpdatedEvent` | `todo.todo.updated` |
+| `DeleteTodo` | `TodoDeletedEvent` | `todo.todo.deleted` |
+
+Delivery is at least once. The message UUID equals `metadata.id`, so consumers
+can deduplicate on it.
+
+<NodeGraph />

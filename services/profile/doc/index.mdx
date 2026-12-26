@@ -1,0 +1,21 @@
+---
+id: Profile
+name: Profile
+version: 1.0.0
+summary: User profiles. Consumes todo created events; publishes none.
+services:
+  - id: ProfileService
+---
+
+The Profile module owns user profiles, stored in the `profile` PostgreSQL schema.
+
+It consumes `TodoCreatedEvent` from the Todo domain (consumer group `profile`)
+and publishes no events of its own. Events it publishes in future go in
+`services/profile/event/v1/` and are documented here under `events/`.
+
+<NodeGraph />
+
+## Sources
+
+- API: `services/profile/api/v1/profile.proto`
+- This documentation: `services/profile/doc/`

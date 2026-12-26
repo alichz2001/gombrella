@@ -1,0 +1,27 @@
+---
+id: TodoDeletedEvent
+name: Todo deleted
+version: 1.0.0
+summary: A todo item was soft-deleted.
+schemaPath: schema.proto
+badges:
+  - content: todo.todo.deleted
+    backgroundColor: blue
+    textColor: blue
+---
+
+Published after `DeleteTodo` commits. The row is kept with status
+`TODO_STATUS_DELETED`; reads no longer return it. The payload carries only the ID.
+
+| Field | Value |
+|---|---|
+| Topic | `todo.todo.deleted` |
+| Aggregate | `todo` |
+| TTL | none |
+| Payload | `todo_id` |
+
+<NodeGraph />
+
+## Schema
+
+<Schema file="schema.proto" />

@@ -350,6 +350,24 @@ Default local ports are configured in `configs/config.yaml`:
 - HTTP: `0.0.0.0:8000`
 - gRPC: `0.0.0.0:9000`
 
+### Event catalog
+
+Each module documents its events in `services/<module>/doc/`, which follows
+EventCatalog's domain layout: `index.mdx` (the domain), `services/`,
+`events/<EventName>/index.mdx` and `flows/<Flow>/index.mdx`. Every module is
+one domain. You don't write schema files by hand: `task docs:sync` copies the
+`.proto` file that defines each event from `services/<module>/event/v1/`.
+
+```bash
+task docs:build   # needs Node 22+; writes internal/eventcatalog/_site/dist
+task docs:dev     # live preview on http://localhost:3000/doc/ec
+```
+
+The app serves the built site at `/doc/ec/` from `server.http.event_catalog_dir`
+and logs a warning if the site hasn't been built. EventCatalog
+(`@eventcatalog/core`) is BUSL-1.1 licensed: production use is free only for
+qualifying organizations (see its LICENSE).
+
 ## Docker
 
 ```bash

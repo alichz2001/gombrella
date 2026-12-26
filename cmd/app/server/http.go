@@ -2,6 +2,7 @@ package server
 
 import (
 	"github.com/alichz2001/gombrella/internal/conf"
+	"github.com/alichz2001/gombrella/internal/eventcatalog"
 	"github.com/alichz2001/gombrella/internal/metrics"
 	profileregistrar "github.com/alichz2001/gombrella/services/profile/pkg/registrar"
 	todoregistrar "github.com/alichz2001/gombrella/services/todo/pkg/registrar"
@@ -45,6 +46,7 @@ func NewHTTPServer(c *conf.Server) *http.Server {
 
 func HTTPServerFinalInjector(
 	_ metrics.MetricsHTTP,
+	_ eventcatalog.EventCatalogHTTP,
 	_ todoregistrar.TodoHTTP,
 	_ profileregistrar.ProfileHTTP,
 ) HTTPServer {

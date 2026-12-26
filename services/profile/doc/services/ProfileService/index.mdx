@@ -1,0 +1,25 @@
+---
+id: ProfileService
+name: Profile service
+version: 1.0.0
+summary: HTTP and gRPC API for reading user profiles. Consumes todo created events.
+receives:
+  - id: TodoCreatedEvent
+    version: 1.0.0
+---
+
+`ProfileService` serves `services/profile/api/v1/profile.proto` (`GetProfile`)
+over HTTP and gRPC. The Todo module calls it through its internal gRPC client.
+
+## Consumed events
+
+| Event | Topic | Consumer group | Handler | What it does |
+|---|---|---|---|---|
+| `TodoCreatedEvent` | `todo.todo.created` | `profile` | `ProfileService.onTodoCreated` | `ProfileUsecase.OnTodoCreated` logs the event |
+
+`ProfileService.Subscriptions()` (`services/profile/service/events.go`) declares
+these handlers, and the registrar registers them on the shared `eventbus.Hub`.
+Events that can't be decoded, or that carry an invalid todo ID, are logged and
+acknowledged, not redelivered. The module publishes no events.
+
+<NodeGraph />

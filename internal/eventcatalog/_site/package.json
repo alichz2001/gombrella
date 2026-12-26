@@ -1,0 +1,15 @@
+{
+  "name": "gombrella-eventcatalog",
+  "private": true,
+  "description": "Build shell for the gombrella EventCatalog. Content comes from services/*/doc via `task docs:sync`.",
+  "scripts": {
+    "dev": "eventcatalog dev",
+    "build": "eventcatalog build"
+  },
+  "dependencies": {
+    "@eventcatalog/core": "5.23.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

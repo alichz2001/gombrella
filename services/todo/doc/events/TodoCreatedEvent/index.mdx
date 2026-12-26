@@ -1,0 +1,27 @@
+---
+id: TodoCreatedEvent
+name: Todo created
+version: 1.0.0
+summary: A todo item was created.
+schemaPath: schema.proto
+badges:
+  - content: todo.todo.created
+    backgroundColor: blue
+    textColor: blue
+---
+
+Published after `CreateTodo` commits. `metadata.occurred_at` is the todo's
+`created_at`. `metadata.aggregate_id` is the todo ID.
+
+| Field | Value |
+|---|---|
+| Topic | `todo.todo.created` |
+| Aggregate | `todo` |
+| TTL | none |
+| Payload | `todo.share.Todo` as it was after the create |
+
+<NodeGraph />
+
+## Schema
+
+<Schema file="schema.proto" />

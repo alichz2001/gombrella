@@ -1,0 +1,46 @@
+---
+id: TodoLifecycle
+name: Todo lifecycle
+version: 1.0.0
+summary: Create, update and delete of a todo, and the event each step publishes.
+steps:
+  - id: create
+    title: Create todo
+    summary: CreateTodo writes todo.todo and todo.outbox in one transaction.
+    service:
+      id: TodoService
+    next_step: created
+  - id: created
+    title: Todo created
+    message:
+      id: TodoCreatedEvent
+      version: 1.0.0
+    next_step: update
+  - id: update
+    title: Update todo
+    summary: UpdateTodo changes title, content or completion.
+    service:
+      id: TodoService
+    next_step: updated
+  - id: updated
+    title: Todo updated
+    message:
+      id: TodoUpdatedEvent
+      version: 1.0.0
+    next_step: delete
+  - id: delete
+    title: Delete todo
+    summary: DeleteTodo soft-deletes the row.
+    service:
+      id: TodoService
+    next_step: deleted
+  - id: deleted
+    title: Todo deleted
+    message:
+      id: TodoDeletedEvent
+      version: 1.0.0
+---
+
+Each event reaches the bus through the module's outbox forwarder, at least once.
+
+<Flow id="TodoLifecycle" version="1.0.0" />

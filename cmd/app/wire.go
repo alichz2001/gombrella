@@ -11,6 +11,7 @@ import (
 	"github.com/alichz2001/gombrella/cmd/app/server"
 	"github.com/alichz2001/gombrella/internal/conf"
 	"github.com/alichz2001/gombrella/internal/eventbus"
+	"github.com/alichz2001/gombrella/internal/eventcatalog"
 	"github.com/alichz2001/gombrella/internal/metrics"
 	"github.com/alichz2001/gombrella/internal/tracing"
 	profileregistrar "github.com/alichz2001/gombrella/services/profile/pkg/registrar"
@@ -22,6 +23,7 @@ import (
 var appProviders = wire.NewSet(
 	server.ProviderSet,
 	metrics.ProviderSet_Metrics,
+	eventcatalog.ProviderSet_EventCatalog,
 	tracing.ProviderSet_Tracing,
 	eventbus.ProviderSet,
 	profileregistrar.ProviderSet_ProfileModule,

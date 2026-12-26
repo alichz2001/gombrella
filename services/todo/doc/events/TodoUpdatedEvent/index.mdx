@@ -1,0 +1,28 @@
+---
+id: TodoUpdatedEvent
+name: Todo updated
+version: 1.0.0
+summary: A todo item's title, content or completion changed.
+schemaPath: schema.proto
+badges:
+  - content: todo.todo.updated
+    backgroundColor: blue
+    textColor: blue
+---
+
+Published after `UpdateTodo` commits. `metadata.occurred_at` is the todo's
+`updated_at`. An update of a missing todo returns `ErrTodoNotFound` and
+publishes nothing.
+
+| Field | Value |
+|---|---|
+| Topic | `todo.todo.updated` |
+| Aggregate | `todo` |
+| TTL | none |
+| Payload | `todo.share.Todo` as it was after the update |
+
+<NodeGraph />
+
+## Schema
+
+<Schema file="schema.proto" />

@@ -1,5 +1,8 @@
 version: '3'
 
+vars:
+  EC_SITE: internal/eventcatalog/_site
+
 includes:
   telegram:
     taskfile: ./pkg/telegram_api_wrapper/Taskfile.yml
@@ -69,6 +72,46 @@ tasks:
       vars: [DATABASE_SOURCE]
     cmds:
       - atlas migrate status --dir "file://services/todo/migrations" --url "$DATABASE_SOURCE"
+
+  docs:sync:
+    desc: Copy every services/<module>/doc into the EventCatalog project as a domain
+    cmds:
+      - rm -rf {{.EC_SITE}}/domains && mkdir -p {{.EC_SITE}}/domains
+      - |
+        for doc in services/*/doc; do
+          module=$(basename "$(dirname "$doc")")
+          cp -R "$doc" "{{.EC_SITE}}/domains/$module"
+          # Each event's schema is the proto file that defines it, never a hand-kept copy.
+          for ev in "{{.EC_SITE}}/domains/$module"/events/*/; do
+            [ -d "$ev" ] || continue
+            id=$(basename "$ev")
+            proto=$(grep -l "^message $id " services/"$module"/event/v1/*.proto 2>/dev/null | head -n1)
+            if [ -z "$proto" ]; then echo "no proto defines $id for $module" >&2; exit 1; fi
+            cp "$proto" "$ev/schema.proto"
+          done
+        done
+
+  docs:install:
+    desc: Install the EventCatalog build dependencies
+    dir: "{{.EC_SITE}}"
+    status:
+      - test -d node_modules
+    cmds:
+      - npm ci --no-audit --no-fund
+
+  docs:build:
+    desc: Build the EventCatalog site into internal/eventcatalog/_site/dist (served by the app at /doc/ec/)
+    deps: [docs:install]
+    cmds:
+      - task: docs:sync
+      - npm --prefix "{{.EC_SITE}}" run build
+
+  docs:dev:
+    desc: Run the EventCatalog dev server on http://localhost:3000/doc/ec
+    deps: [docs:install]
+    cmds:
+      - task: docs:sync
+      - npm --prefix "{{.EC_SITE}}" run dev
 
   all:
     desc: Run all generation steps

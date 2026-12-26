@@ -1,0 +1,6 @@
+# Copied from services/*/doc by `task docs:sync`; edit the module copies, not these.
+/domains/
+node_modules/
+dist/
+.astro/
+.eventcatalog-core/

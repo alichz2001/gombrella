@@ -1,0 +1,29 @@
+---
+id: Todo
+name: Todo
+version: 1.0.0
+summary: Todo items and their lifecycle. Publishes an event for every create, update and delete.
+services:
+  - id: TodoService
+flows:
+  - id: TodoLifecycle
+---
+
+The Todo module owns todo items, stored in the `todo` PostgreSQL schema.
+
+Every write goes through the generated outbox repo wrapper
+(`services/todo/data/outbox_repo.gen.go`), so the todo row and its event are
+committed in the same transaction. The in-process forwarder then moves the event
+from `todo.outbox` to its bus topic.
+
+<NodeGraph />
+
+## Events
+
+<MessageTable />
+
+## Sources
+
+- Event contracts: `services/todo/event/v1/todo.proto`
+- Event builders: `services/todo/data/events.go`
+- This documentation: `services/todo/doc/`
