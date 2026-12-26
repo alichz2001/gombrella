@@ -270,7 +270,7 @@ export DATABASE_SOURCE='postgres://postgres:postgres@127.0.0.1:5432/test?sslmode
 task migrate:apply
 ```
 
-`services/todo/migrations/` starts with a fresh-database migration that creates
+`services/todo/data/migrations/` starts with a fresh-database migration that creates
 the `todo` schema, the `todo.todo_status` native enum, and the `todo.todo` table.
 It is not an upgrade migration for an existing deployment. Commit SQL migrations
 and `atlas.sum` together. Startup `auto_migrate` is disabled by default: Ent does

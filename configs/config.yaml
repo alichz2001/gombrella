@@ -16,7 +16,7 @@ data:
     # Development conveniences. Keep both false in production and apply schema
     # changes as a separate reviewed step.
     debug: true
-    # Native PostgreSQL enum types are managed by services/todo/migrations/.
+    # Native PostgreSQL enum types are managed by services/todo/data/migrations/.
     auto_migrate: false
   redis:
     addr: ${REDIS_ADDR:127.0.0.1:6379}

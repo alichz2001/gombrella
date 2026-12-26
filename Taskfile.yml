@@ -61,14 +61,14 @@ tasks:
     requires:
       vars: [DATABASE_SOURCE]
     cmds:
-      - atlas migrate apply --dir "file://services/todo/migrations" --url "$DATABASE_SOURCE"
+      - atlas migrate apply --dir "file://services/todo/data/migrations" --url "$DATABASE_SOURCE"
 
   migrate:status:
     desc: Show PostgreSQL migration status (requires Atlas and DATABASE_SOURCE)
     requires:
       vars: [DATABASE_SOURCE]
     cmds:
-      - atlas migrate status --dir "file://services/todo/migrations" --url "$DATABASE_SOURCE"
+      - atlas migrate status --dir "file://services/todo/data/migrations" --url "$DATABASE_SOURCE"
 
   all:
     desc: Run all generation steps
