@@ -1,0 +1,163 @@
+syntax = "proto3";
+
+package notificator.v1;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "share.proto";
+
+option go_package = "github.com/alichz2001/gombrella/services/notificator/api/v1;v1";
+
+// NotificatorService provides a simple CRUD example for managing notification templates.
+// It demonstrates unary, server-streaming, and bidirectional-streaming RPCs
+// together with AIP-style list filtering, ordering, and pagination.
+service NotificatorService {
+  // CreateNotificator creates a new notification template and returns the persisted record
+  // with the server-assigned id, created_at, and updated_at populated.
+  // Returns INVALID_ARGUMENT if the request payload fails validation.
+  rpc CreateNotificator (CreateNotificatorRequest) returns (.notificator.share.Notificator) {
+    option (google.api.http) = {
+      post: "/v1/notificators/create"
+      body: "notificator"
+    };
+  }
+
+  // ListNotificators returns a page of notification templates, optionally filtered and ordered.
+  // Use the next_page_token from NotificatorSet to retrieve subsequent pages.
+  // Returns INVALID_ARGUMENT if filter, order_by, or page_token are malformed.
+  rpc ListNotificators (ListNotificatorsRequest) returns (NotificatorSet) {
+    option (google.api.http) = {
+      get: "/v1/notificators/list"
+    };
+  }
+
+  // GetNotificator returns a single notification template by its id.
+  // Returns NOT_FOUND if no notificator exists with the supplied id.
+  rpc GetNotificator (GetNotificatorRequest) returns (.notificator.share.Notificator) {
+    option (google.api.http) = {
+      get: "/v1/notificators/{id}"
+    };
+  }
+
+  // WatchNotificators opens a server-side stream that emits a NotificatorEvent for every
+  // create, update, or delete that matches the supplied filter and ordering.
+  // The stream remains open until the client cancels or the server terminates it.
+  rpc WatchNotificators (WatchNotificatorsRequest) returns (stream NotificatorEvent) {
+    option (google.api.http) = {
+      get: "/v1/notificators/watch"
+    };
+  }
+
+  // UpdateNotificator applies a partial update to an existing notification template using a
+  // FieldMask. Only the fields listed in update_mask are overwritten; all
+  // other fields are left unchanged.
+  // Returns NOT_FOUND if the target notificator does not exist, or
+  // INVALID_ARGUMENT if update_mask references unknown fields.
+  rpc UpdateNotificator (UpdateNotificatorRequest) returns (.notificator.share.Notificator) {
+    option (google.api.http) = {
+      put: "/v1/notificators/update"
+      body: "notificator"
+    };
+  }
+
+  // DeleteNotificator soft-deletes a notification template by its id. The record is retained by
+  // the server but no longer appears in GetNotificator or ListNotificators results.
+  // Returns NOT_FOUND if no notificator exists with the supplied id.
+  rpc DeleteNotificator (DeleteNotificatorRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/notificators/{id}"
+    };
+  }
+}
+
+// NotificatorSet is a paginated collection of notification templates returned by ListNotificators.
+message NotificatorSet {
+  // The page of notification templates in the order requested by ListNotificatorsRequest.order_by.
+  repeated .notificator.share.Notificator notificators = 1;
+  // Token used to retrieve the next page via ListNotificatorsRequest.page_token.
+  // Empty when there are no more results.
+  string next_page_token = 2;
+}
+
+// CreateNotificatorRequest is the input for NotificatorService.CreateNotificator.
+message CreateNotificatorRequest {
+  // The notification template to create. The id, created_at, and updated_at fields are
+  // ignored on input and populated by the server in the response.
+  .notificator.share.Notificator notificator = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// GetNotificatorRequest is the input for NotificatorService.GetNotificator.
+message GetNotificatorRequest {
+  // Unique identifier of the notification template to retrieve.
+  string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// ListNotificatorsRequest is the input for NotificatorService.ListNotificators.
+message ListNotificatorsRequest {
+  // Optional. Maximum number of notification templates to return in a single page.
+  // The server may apply a default and a maximum when unset or out of range.
+  int32 page_size = 1;
+  // Optional. Token from a previous response's next_page_token used to fetch
+  // the next page. Leave empty to request the first page.
+  string page_token = 2;
+  // Optional. The standard list filter.
+  // Supported fields:
+  //    * `name` (i.e. `name:"bug"`)
+  //    * `channel` (i.e. `channel:"email"`)
+  //    * `created_at` range (i.e. `created_at>="2026-01-01T00:00:00Z"`)
+  string filter = 3;
+  // Optional. A comma-separated list of fields to order by.
+  // Supported fields:
+  //    * `id`
+  //    * `name`
+  //    * `channel`
+  //    * `created_at`
+  //    * `updated_at`
+  // Append ` desc` to a field for descending order, e.g. `created_at desc`.
+  // Defaults to ascending order when no direction is supplied.
+  string order_by = 4;
+}
+
+// UpdateNotificatorRequest is the input for NotificatorService.UpdateNotificator.
+message UpdateNotificatorRequest {
+  // The notificator carrying the new field values. notificator.id identifies the target
+  // record and must be set.
+  .notificator.share.Notificator notificator = 1 [(google.api.field_behavior) = REQUIRED];
+  // Set of field paths in notificator to overwrite. Fields not listed are left
+  // unchanged. Use a single path of `*` to replace every mutable field.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// DeleteNotificatorRequest is the input for NotificatorService.DeleteNotificator.
+message DeleteNotificatorRequest {
+  // Unique identifier of the notification template to delete.
+  string id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// WatchNotificatorsRequest is the input for NotificatorService.WatchNotificators.
+// It selects which notification templates the resulting event stream observes.
+message WatchNotificatorsRequest {
+  // Optional. Maximum number of notification templates returned in the initial snapshot
+  // before live events begin streaming.
+  int32 page_size = 1;
+  // Optional. Page token used to resume from a prior snapshot.
+  string page_token = 2;
+  // Optional. List filter expression. Same syntax as ListNotificatorsRequest.filter.
+  string filter = 3;
+  // Optional. Order specification. Same syntax as ListNotificatorsRequest.order_by.
+  string order_by = 4;
+}
+
+// NotificatorEvent is a server-sent message describing a change to a notification template.
+// It is emitted by both WatchNotificators and SyncNotificators streams.
+message NotificatorEvent {
+  // The change that occurred. One of `created`, `updated`, or `deleted`.
+  string action = 1;
+  // The notification template after the change. For `deleted` events only the id field
+  // is guaranteed to be populated.
+  .notificator.share.Notificator notificator = 2;
+  // Time at which the change was observed by the server.
+  google.protobuf.Timestamp event_time = 3;
+}

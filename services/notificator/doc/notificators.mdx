@@ -1,0 +1,27 @@
+---
+title: Notificators
+summary: Notification template resource
+---
+
+# Notificators
+
+## Overview
+
+Notificators are notification templates that define the content and delivery of platform notifications.
+
+## Resource Fields
+
+- **id**: Unique identifier (UUID)
+- **name**: Display name of the notification template
+- **channel**: Delivery channel (email, push, sms, etc.)
+- **template**: Notification template content
+- **subject**: Subject line or header
+- **status**: Active, Inactive, or Deleted
+- **created_at**: Creation timestamp
+- **updated_at**: Last update timestamp
+
+## Status Values
+
+- `NOTIFICATOR_STATUS_ACTIVE` - Template is active and can be used
+- `NOTIFICATOR_STATUS_INACTIVE` - Template is inactive
+- `NOTIFICATOR_STATUS_DELETED` - Template is soft-deleted

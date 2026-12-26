@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package notificator.admin.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "share.proto";
+
+option go_package = "github.com/alichz2001/gombrella/services/notificator/api/v1/admin;admin";
+
+// HealthCheckAdminService provides admin health check endpoints.
+service HealthCheckAdminService {
+  // Health returns detailed health status including dependencies.
+  rpc Health (.notificator.admin.v1.HealthCheckRequest) returns (.notificator.admin.v1.HealthCheckResponse) {
+    option (google.api.http) = {
+      get: "/v1/admin/health"
+    };
+  }
+
+  // Readiness returns detailed readiness status.
+  rpc Readiness (.notificator.admin.v1.HealthCheckRequest) returns (.notificator.admin.v1.HealthCheckResponse) {
+    option (google.api.http) = {
+      get: "/v1/admin/ready"
+    };
+  }
+
+  // Liveness returns detailed liveness status.
+  rpc Liveness (.notificator.admin.v1.HealthCheckRequest) returns (.notificator.admin.v1.HealthCheckResponse) {
+    option (google.api.http) = {
+      get: "/v1/admin/live"
+    };
+  }
+}
+
+// HealthCheckRequest is the request for admin health check endpoints.
+message HealthCheckRequest {
+  // Optional timeout for health check.
+  int64 timeout_ms = 1;
+}
+
+// HealthCheckResponse is the response for admin health check endpoints.
+message HealthCheckResponse {
+  string status = 1;
+  string version = 2;
+  bool healthy = 3;
+  repeated HealthCheckDetails checks = 4;
+}
+
+// HealthCheckDetails represents details of a health check.
+message HealthCheckDetails {
+  string name = 1;
+  string status = 2;
+  string address = 3;
+}

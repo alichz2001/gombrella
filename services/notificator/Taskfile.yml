@@ -1,0 +1,72 @@
+version: '3'
+
+vars:
+  MODULE: github.com/alichz2001/gombrella/services/notificator
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task: help
+
+  help:
+    desc: Show available tasks
+    cmds:
+      - |
+        echo "notificator service tasks:"
+        echo "  api     - Generate API bindings and OpenAPI"
+        echo "  ent     - Generate Ent models"
+        echo "  all     - Run all generation steps"
+        echo "  generate - Regenerate all code"
+
+  api:
+    desc: Generate API bindings and OpenAPI
+    cmds:
+      - buf generate --template buf.gen.yaml
+      - buf generate --template buf.gen.openapi.yaml
+
+  ent:
+    desc: Generate Ent models
+    cmds:
+      - go generate ./data/ent
+
+  internal-client:
+    desc: Regenerate internal gRPC clients
+    cmds:
+      - task: internal-client:api
+      - task: internal-client:wire
+
+  internal-client:api:
+    desc: Generate internal client API
+    cmds:
+      - buf generate --template buf.gen.internal-client.yaml
+
+  internal-client:wire:
+    desc: Generate internal client Wire
+    cmds:
+      - go generate ./pkg/internal_client
+
+  metrics:
+    desc: Regenerate HTTP and gRPC Prometheus wrappers
+    cmds:
+      - buf generate --template buf.gen.metrics.yaml
+
+  tracing:
+    desc: Regenerate OpenTelemetry wrappers
+    cmds:
+      - buf generate --template buf.gen.tracing.yaml
+
+  all:
+    desc: Run all generation steps
+    cmds:
+      - task: api
+      - task: ent
+      - task: metrics
+      - task: tracing
+      - task: internal-client
+
+  generate:
+    desc: Regenerate all code
+    cmds:
+      - task: all
+      - go mod tidy

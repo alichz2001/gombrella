@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package notificator.share;
+
+option go_package = "github.com/alichz2001/gombrella/services/notificator/api/share;share";
+
+// Notificator represents a notification template.
+message Notificator {
+  // Unique identifier of the notification template.
+  string id = 1;
+  // Name of the notification template.
+  string name = 2;
+  // Channel for notifications (email, push, sms, etc).
+  string channel = 3;
+  // Template content for the notification.
+  string template = 4;
+  // Subject or header for the notification.
+  string subject = 5;
+  // Status of the notification template.
+  NotificatorStatus status = 6;
+  // Time at which the notification template was created.
+  google.protobuf.Timestamp created_at = 7;
+  // Time at which the notification template was last updated.
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// NotificatorStatus represents the status of a notification template.
+enum NotificatorStatus {
+  NOTIFICATOR_STATUS_UNSPECIFIED = 0;
+  NOTIFICATOR_STATUS_ACTIVE = 1;
+  NOTIFICATOR_STATUS_INACTIVE = 2;
+  NOTIFICATOR_STATUS_DELETED = 3;
+}

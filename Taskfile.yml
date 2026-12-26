@@ -13,6 +13,9 @@ includes:
   todo:
     taskfile: ./services/todo/Taskfile.yml
     dir: ./services/todo
+  notificator:
+    taskfile: ./services/notificator/Taskfile.yml
+    dir: ./services/notificator
 
 tasks:
   default:

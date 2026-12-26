@@ -1,0 +1,20 @@
+version: '3'
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task: help
+
+  help:
+    desc: Show available tasks
+    cmds:
+      - echo "notificator command tasks"
+      - echo "  build - Build binary"
+
+  build:
+    desc: Build binary
+    cmds:
+      - |
+        VERSION=$(git describe --tags --always 2>/dev/null || echo "dev")
+        go build -ldflags "-X main.Version={{.VERSION}}" -o ../../../../bin/notificator .

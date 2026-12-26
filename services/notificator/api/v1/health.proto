@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package notificator.v1;
+
+import "google/api/annotations.proto";
+import "share.proto";
+
+option go_package = "github.com/alichz2001/gombrella/services/notificator/api/v1;v1";
+
+// HealthCheckService provides health check endpoints.
+service HealthCheckService {
+  // Health returns the health status of the service.
+  rpc Health (HealthCheckRequest) returns (.notificator.share.HealthCheck) {
+    option (google.api.http) = {
+      get: "/v1/health"
+    };
+  }
+
+  // Readiness returns whether the service is ready to handle traffic.
+  rpc Readiness (HealthCheckRequest) returns (.notificator.share.HealthCheck) {
+    option (google.api.http) = {
+      get: "/v1/ready"
+    };
+  }
+
+  // Liveness returns whether the service is alive.
+  rpc Liveness (HealthCheckRequest) returns (.notificator.share.HealthCheck) {
+    option (google.api.http) = {
+      get: "/v1/live"
+    };
+  }
+}
+
+// HealthCheckRequest is the request for health check endpoints.
+message HealthCheckRequest {
+  // Optional timeout for health check.
+  int64 timeout_ms = 1;
+}

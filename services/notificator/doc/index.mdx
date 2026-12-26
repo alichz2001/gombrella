@@ -1,0 +1,32 @@
+---
+title: Notificator Service
+summary: Notification template management service
+---
+
+# Notificator Service
+
+The Notificator service manages notification templates for the Gombrella platform.
+
+## Overview
+
+This service provides CRUD operations for notification templates, allowing the platform to send notifications through various channels (email, push, SMS, etc.).
+
+## Services
+
+### NotificatorService
+
+**Sends:**
+- [NotificatorCreated]
+- [NotificatorUpdated]
+- [NotificatorDeleted]
+
+**Receives:**
+- [CreateNotificator]
+- [UpdateNotificator]
+- [DeleteNotificator]
+
+**Channels:**
+- notificator.events (NATS topic)
+
+**Containers:**
+- notificator-db (PostgreSQL)

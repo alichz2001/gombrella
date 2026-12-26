@@ -1,0 +1,32 @@
+server:
+  http:
+    addr: 0.0.0.0:8080
+    timeout: 10s
+    read_timeout: 10s
+    write_timeout: 10s
+  grpc:
+    addr: 0.0.0.0:9080
+    max_recv_msg_size: 104857600
+    max_send_msg_size: 104857600
+    tls:
+      enabled: false
+      cert_file: ""
+      key_file: ""
+
+data:
+  driver: postgres
+  source: postgres://postgres:postgres@localhost:5432/notificator?sslmode=disable
+  debug: false
+  auto_migrate: false
+
+tracing:
+  endpoint: ""
+  service_name: notificator
+
+events:
+  driver: gochannel
+  nats:
+    url: nats://localhost:4222
+  poll_interval: 1s
+  disabled_forwarders:
+    - notificator
