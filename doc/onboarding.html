@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gombrella - Architecture & Onboarding Guide</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(37, 99, 235, 0.2);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        section {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        section h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        section h3 {
+            color: var(--text);
+            margin: 1.5rem 0 1rem;
+            font-size: 1.25rem;
+        }
+
+        section h4 {
+            color: var(--text-muted);
+            margin: 1rem 0 0.5rem;
+            font-size: 1rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        code {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .diagram {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            white-space: pre;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            border: 1px solid var(--border);
+        }
+
+        .diagram-box {
+            border: 2px solid var(--primary);
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .diagram-arrow {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .feature-card {
+            background: var(--bg);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .feature-card h4 {
+            margin: 0 0 0.5rem;
+            color: var(--primary);
+        }
+
+        .layer-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .layer {
+            border: 2px solid var(--primary);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-height: 80px;
+        }
+
+        .layer-title {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .layer-content {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .layer-arrow {
+            text-align: center;
+            color: var(--secondary);
+            font-weight: bold;
+            padding: 0.5rem;
+        }
+
+        .warning-box {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .success-box {
+            background: #dcfce7;
+            border-left: 4px solid var(--success);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .error-box {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .table th, .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            background: var(--bg);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge-primary {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+
+        .badge-success {
+            background: #dcfce7;
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .checklist {
+            list-style: none;
+            margin: 0;
+        }
+
+        .checklist li {
+            padding: 0.75rem;
+            border-left: 3px solid var(--border);
+            margin-bottom: 0.5rem;
+            background: var(--bg);
+            border-radius: 0.5rem;
+            margin-left: -1.5rem;
+        }
+
+        .checklist li::before {
+            content: "✓";
+            color: var(--success);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            header {
+                padding: 2rem 1rem;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            nav ul {
+                flex-direction: column;
+            }
+
+            .diagram {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Gombrella</h1>
+            <p class="subtitle">Modular Monolith Architecture - Onboarding & Design Guide</p>
+            <p style="margin-top: 1rem; opacity: 0.9;">
+                A Go-based microservices framework with Protobuf APIs, Event-Driven Architecture,
+                and Wire-based dependency injection.
+            </p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#overview" class="active">📖 Project Overview</a></li>
+                <li><a href="#architecture">🏗️ Architecture</a></li>
+                <li><a href="#layering">📦 Layering Rules</a></li>
+                <li><a href="#structure">🗂️ Project Structure</a></li>
+                <li><a href="#workflow">⚙️ Development Workflow</a></li>
+                <li><a href="#new-resource">➕ Adding New Resources</a></li>
+                <li><a href="#testing">🧪 Testing</a></li>
+                <li><a href="#events">📨 Events</a></li>
+                <li><a href="#troubleshooting">🔧 Troubleshooting</a></li>
+                <li><a href="#quick-ref">📋 Quick Reference</a></li>
+            </ul>
+        </nav>
+
+        <section id="overview">
+            <h2>📖 Project Overview</h2>
+            
+            <h3>What is Gombrella?</h3>
+            <p>
+                Gombrella is a <strong>modular monolith</strong> built with Go, designed for creating
+                scalable, event-driven services with clean architecture principles.
+            </p>
+
+            <h3>Key Technologies</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>🐹 Go</h4>
+                    <p>Language with strong typing and concurrency primitives</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📋 Protobuf</h4>
+                    <p>Protocol Buffers for strongly-typed API contracts</p>
+                </div>
+                <div class="feature-card">
+                    <h4>⚡ Kratos</h4>
+                    <p>HTTP/gRPC server framework from Go Community</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🗃️ Ent</h4>
+                    <p>Type-safe ORM for PostgreSQL persistence</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🔌 Wire</h4>
+                    <p>Compile-time dependency injection</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📡 NATS</h4>
+                    <p>High-performance event bus (optional)</p>
+                </div>
+            </div>
+
+            <h3>Key Characteristics</h3>
+            <ul>
+                <li><strong>Protobuf-first:</strong> APIs are defined in <code>.proto</code> files before implementation</li>
+                <li><strong>Layered architecture:</strong> Clear separation between DTO, DO, and PO</li>
+                <li><strong>Event-driven ready:</strong> Built-in support for NATS and PostgreSQL outbox patterns</li>
+                <li><strong>OpenAPI generation:</strong> Automatic OpenAPI spec from protobuf definitions</li>
+                <li><strong>Tracing & metrics:</strong> Built-in OpenTelemetry and Prometheus instrumentation</li>
+            </ul>
+        </section>
+
+        <section id="architecture">
+            <h2>🏗️ Architecture at a Glance</h2>
+
+            <h3>System Layers</h3>
+            <div class="layer-diagram">
+                <div class="layer">
+                    <div class="layer-title">┌─────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ HTTP/gRPC Clients (External)               │</div>
+                    <div class="layer-title">└─────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌─────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ DTO LAYER - services/<service>/api/v1/     │</div>
+                    <div class="layer-title">│ Generated Go stubs (*.pb.go)                │</div>
+                    <div class="layer-title">└─────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌─────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ SERVICE LAYER - DTO ↔ DO conversion         │</div>
+                    <div class="layer-title">│ services/<service>/service/*.go             │</div>
+                    <div class="layer-title">└─────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌─────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ BUSINESS LAYER - DO + Usecases             │</div>
+                    <div class="layer-title">│ services/<service>/biz/*.go                 │</div>
+                    <div class="layer-title">└─────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌─────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ DATA LAYER - Repo Implementations          │</div>
+                    <div class="layer-title">│ services/<service>/data/*.go                │</div>
+                    <div class="layer-title">└─────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌─────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ ENT MODELS - services/<service>/data/ent/   │</div>
+                    <div class="layer-title">└─────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌─────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ SQL Migrations - services/<service>/data/   │</div>
+                    <div class="layer-title">│ migrations/*.sql                            │</div>
+                    <div class="layer-title">└─────────────────────────────────────────────┘</div>
+                </div>
+            </div>
+
+            <h3>Request Flow</h3>
+            <pre>
+HTTP/gRPC Request
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ cmd/app/server (HTTP Server on 8000, gRPC on 9000)              │
+│ • Registered handlers from service layer                         │
+│ • Metrics middleware                                             │
+│ • Tracing middleware                                             │
+└─────────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Wire Injector (cmd/app/wire.go)                                  │
+│ ┌─────────────────────────────────────────────────────────────┐ │
+│ │ appProviders = wire.NewSet(                                 │ │
+│ │   server.ProviderSet,                                       │ │
+│ │   metrics.ProviderSet_Metrics,                               │ │
+│ │   eventcatalog.ProviderSet_EventCatalog,                     │ │
+│ │   tracing.ProviderSet_Tracing,                               │ │
+│ │   eventbus.ProviderSet,                                      │ │
+│ │   profileregistrar.ProviderSet_ProfileModule,                │ │
+│ │   todoregistrar.ProviderSet_TodoModule,                      │ │
+│ │   ...                                                        │ │
+│ │ )                                                            │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Service Layer (services/<service>/service/*.go)                  │
+│ ┌─────────────────────────────────────────────────────────────┐ │
+│ │ func (s *TodoService) GetTodo(ctx context.Context, req *GetTodoRequest) │
+│ │    (*api.Todo, error) {                                      │ │
+│ │    1. Parse & validate incoming DTO                            │ │
+│ │       id, err := parseTodoID(req.GetId())                     │ │
+│ │    2. Call usecase                                             │ │
+│ │       todo, err := s.uc.GetTodo(ctx, id)                      │ │
+│ │    3. Convert DO → DTO (inline at return)                      │ │
+│ │       return &api.Todo{...}, nil                              │ │
+│ │    }                                                          │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Business Layer (services/<service>/biz/*.go)                      │
+│ ┌─────────────────────────────────────────────────────────────┐ │
+│ │ type TodoUsecase struct {                                    │ │
+│ │   repo          TodoRepo                                      │ │
+│ │   profileClient v1.ProfileServiceClient                        │ │
+│ │ }                                                            │ │
+│ │                                                              │ │
+│ │ func (uc *TodoUsecase) GetTodo(ctx context.Context, id uuid.UUID) │
+│ │    (*model.Todo, error) {                                     │ │
+│ │    1. Validate input                                          │ │
+│ │       if id == uuid.Nil {                                      │ │
+│ │         return nil, ErrTodoInvalidArgument                     │ │
+│ │       }                                                       │ │
+│ │    2. Call repo (interface, not concrete)                     │ │
+│ │       return uc.repo.FindByID(ctx, id)                        │ │
+│ │    }                                                         │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Data Layer (services/<service>/data/*.go)                         │
+│ ┌─────────────────────────────────────────────────────────────┐ │
+│ │ type TodoRepo struct {                                       │ │
+│ │   data *Data                                                 │ │
+│ │ }                                                            │ │
+│ │                                                              │ │
+│ │ func (r *TodoRepo) FindByID(ctx context.Context, id uuid.UUID) │
+│ │    (*model.Todo, error) {                                     │ │
+│ │    1. Get Ent client (bound to outbox tx if present)          │ │
+│ │       db := r.data.DB(ctx)                                    │ │
+│ │    2. Query Ent                                               │ │
+│ │       po, err := db.Todo.Get(ctx, id)                         │ │
+│ │    3. Handle not found                                         │ │
+│ │       if errors.Is(err, ent.ErrNotFound) {                     │ │
+│ │         return nil, ErrTodoNotFound                            │ │
+│ │       }                                                       │ │
+│ │    4. Convert PO → DO                                          │ │
+│ │       return toBiz(po)                                         │ │
+│ │    }                                                         │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│ Persistence Layer (Ent Models + SQL Migrations)                   │
+│ ┌─────────────────────────────────────────────────────────────┐ │
+│ │ Ent Query: db.Todo.Get(ctx, id)                              │ │
+│ │ Ent automatically:                                           │ │
+│ │ • Qualifies table name with schema namespace (todo.todo)     │ │
+│ │ • Handles UUID conversion                                     │ │
+│ │ • Applies mixins (ID, Time, Schema)                           │ │
+│ │ • Manages transactions                                        │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+│ │                                                              │ │
+│ │ SQL Migrations:                                              │ │
+│ │ Table: todo.todo                                             │ │
+│ │ • Schema: todo                                               │ │
+│ │ • Columns: id (UUID PK), title, content, completed, status, │ │
+│ │   created_at, updated_at                                      │ │
+│ │ • Native enum type: todo.todo_status                         │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+            </pre>
+        </section>
+
+        <section id="layering">
+            <h2>📦 Layering & Dependencies</h2>
+
+            <h3>Three Model Shapes Flow Through Three Layers</h3>
+            <div class="diagram">
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                    CLIENT                                     │
+│                    (HTTP / gRPC / WebSocket Clients)                          │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                  DTO LAYER                                     │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │              services/<service>/api/v1/*.proto                          │  │
+│  │                                                                        │  │
+│  │  ┌─────────────────────────────────────────────────────────────────┐  │  │
+│  │  │  Create&lt;Resource&gt;Request  Get&lt;Resources&gt;Request                   │  │  │
+│  │  │  List&lt;Resources&gt;Request  Update&lt;Resources&gt;Request                 │  │  │
+│  │  │  Delete&lt;Resources&gt;Request                                         │  │  │
+│  │  │                                                                  │  │  │
+│  │  │  Response Types:                                                 │  │  │
+│  │  │  - &lt;Resource&gt; (single)                                           │  │  │
+│  │  │  - &lt;Resources&gt;Set (paginated list)                               │  │  │
+│  │  │  - google.protobuf.Empty (for deletes)                           │  │  │
+│  │  │                                                                  │  │  │
+│  │  │  Streaming Types:                                                │  │  │
+│  │  │  - &lt;Resource&gt;Event (server streaming)                            │  │  │
+│  │  │  - Sync&lt;Resources&gt;Request (bidirectional)                        │  │  │
+│  │  └─────────────────────────────────────────────────────────────────┘  │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+│                                      ▲                                        │
+│              Generated Go stubs (pb.go files)                                │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                               SERVICE LAYER                                     │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │                    services/<service>/service/*.go                      │  │
+│  │                                                                        │  │
+│  │  ┌─────────────────────────────────────────────────────────────────┐  │  │
+│  │  │  TodoService / ProfileService / [YourService]                    │  │  │
+│  │  │                                                                  │  │  │
+│  │  │  Responsibilities:                                               │  │  │
+│  │  │  • Embed Unimplemented&lt;Service&gt;Server                            │  │  │
+│  │  │  • Parse & validate incoming DTOs                                │  │  │
+│  │  │  • Convert DTO → DO (convert&lt;Resource&gt;)                          │  │  │
+│  │  │  • Call usecase (uc.Method(ctx, ...))                            │  │  │
+│  │  │  • Convert DO → DTO (inline at return)                           │  │  │
+│  │  │  • Parse filtering/ordering/pagination                           │  │  │
+│  │  │  • Apply fieldmask for partial updates                           │  │  │
+│  │  │  • Return biz errors (no storage access)                          │  │  │
+│  │  └─────────────────────────────────────────────────────────────────┘  │  │
+│  │                                                                        │  │
+│  │  Conversion Helpers:                                                   │  │
+│  │  • convertTodo(in *api.Todo) *model.Todo                              │  │
+│  │  • convertTodoReply(in *model.Todo) *api.Todo                         │  │
+│  │  • newTodoEvent(action, todo) *v2.TodoEvent                          │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                               BUSINESS LAYER                                     │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │                    services/<service>/biz/*.go                          │  │
+│  │                                                                        │  │
+│  │  ┌─────────────────────────────────────────────────────────────────┐  │  │
+│  │  │  TodoUsecase / ProfileUsecase / [YourUsecase]                    │  │  │
+│  │  │                                                                  │  │  │
+│  │  │  Responsibilities:                                               │  │  │
+│  │  │  • Own Domain Objects (DO)                                       │  │  │
+│  │  │  • Implement usecases (Get, List, Create, Update, Delete)         │  │  │
+│  │  │  • Declare repo interface (TodoRepo)                             │  │  │
+│  │  │  • Build typed errors (ErrTodoNotFound, ErrTodoInvalidArgument)  │  │  │
+│  │  │  • Provide ListOption helpers (ListFilter, ListOrderBy, etc.)    │  │  │
+│  │  │                                                                  │  │  │
+│  │  │  Domain Object (DO):                                             │  │  │
+│  │  │  ┌─────────────────────────────────────────────────────────────┐ │  │  │
+│  │  │  │  type Todo struct {                                         │ │  │  │
+│  │  │  │    ID        uuid.UUID                                      │ │  │  │
+│  │  │  │    Title     string                                          │ │  │  │
+│  │  │  │    Content   string                                          │ │  │  │
+│  │  │  │    Completed  bool                                           │ │  │  │
+│  │  │  │    Status    TodoStatus                                      │ │  │  │
+│  │  │  │    CreatedAt  time.Time                                      │ │  │  │
+│  │  │  │    UpdatedAt  time.Time                                      │ │  │  │
+│  │  │  │  }                                                           │ │  │  │
+│  │  │  │  (No proto, no storage tags - pure business model)           │ │  │  │
+│  │  │  └─────────────────────────────────────────────────────────────┘ │  │  │
+│  │  └─────────────────────────────────────────────────────────────────┘  │  │
+│  │                                                                        │  │
+│  │  Repo Interface:                                                       │  │  │
+│  │  ┌─────────────────────────────────────────────────────────────────┐  │  │
+│  │  │  type TodoRepo interface {                                      │  │  │
+│  │  │    FindByID(ctx context.Context, id uuid.UUID) (*Todo, error)  │  │  │
+│  │  │    ListTodos(ctx context.Context, opts ...ListOption) ([]*Todo,error)│ │  │
+│  │  │    CreateTodo(ctx context.Context, todo *Todo) (*Todo, error)   │  │  │
+│  │  │    UpdateTodo(ctx context.Context, todo *Todo) (*Todo, error)   │  │  │
+│  │  │    DeleteTodo(ctx context.Context, id uuid.UUID) error          │  │  │
+│  │  │  }                                                              │  │  │
+│  │  └─────────────────────────────────────────────────────────────────┘  │  │
+│  │                                                                        │  │
+│  │  ListOption Pattern:                                                   │  │
+│  │  type ListOption func(*ListOptions)                                    │  │
+│  │  type ListOptions struct {                                              │  │
+│  │    Filter  filtering.Filter                                             │  │
+│  │    OrderBy ordering.OrderBy                                             │  │
+│  │    Offset  int                                                          │  │
+│  │    Limit   int                                                          │  │
+│  │  }                                                                      │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                               DATA LAYER                                       │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │                    services/<service>/data/*.go                         │  │
+│  │                                                                        │  │
+│  │  ┌─────────────────────────────────────────────────────────────────┐  │  │
+│  │  │  Data (Shared Storage Client)                                    │  │  │
+│  │  │  ┌─────────────────────────────────────────────────────────────┐ │  │  │
+│  │  │  │  type Data struct {                                         │ │  │  │
+│  │  │  │    sql    *sql.DB  (connection pool)                        │ │  │  │
+│  │  │  │    db     *ent.Client  (Ent database client)                │ │  │  │
+│  │  │  │    driver string  (postgres/nats)                           │ │  │  │
+│  │  │  │    debug  bool                                              │ │  │  │
+│  │  │  │  }                                                           │ │  │  │
+│  │  │  │                                                              │ │  │  │
+│  │  │  │  Methods:                                                    │ │  │  │
+│  │  │  │  • DB(ctx) - Returns Ent client bound to outbox tx          │ │  │  │
+│  │  │  │  • SQL() - Returns underlying *sql.DB                       │ │  │  │
+│  │  │  └─────────────────────────────────────────────────────────────┘ │  │  │
+│  │  │  │                                                              │ │  │  │
+│  │  │  │  Responsibilities:                                           │ │  │  │
+│  │  │  │  • Owns long-lived storage clients                          │ │  │  │
+│  │  │  │  • Provides DB() method for outbox-aware queries            │ │  │  │
+│  │  │  │  • Manages connection pooling                               │ │  │  │
+│  │  │  │  • Handles auto-migration (dev only)                        │ │  │  │
+│  │  │  └─────────────────────────────────────────────────────────────┘ │  │  │
+│  │  │                                                                  │  │  │
+│  │  │  ┌─────────────────────────────────────────────────────────────┐ │  │  │
+│  │  │  │  Repo Implementation (e.g., TodoRepo)                        │ │  │  │
+│  │  │  │  ┌─────────────────────────────────────────────────────────┐ │  │  │
+│  │  │  │  │  type TodoRepo struct {                                 │ │  │  │
+│  │  │  │  │    data *Data                                           │ │  │  │
+│  │  │  │  │  }                                                       │ │  │  │
+│  │  │  │  │                                                          │ │  │  │
+│  │  │  │  │  Implementation:                                         │ │  │  │
+│  │  │  │  │  • Implement repo interface methods                      │ │  │  │
+│  │  │  │  │  • Convert DO → PO for writes (new&lt;Todo&gt;)               │ │  │  │
+│  │  │  │  │  • Convert PO → DO for reads (toBiz)                    │ │  │  │
+│  │  │  │  │  • Translate ListOptions to Ent queries                  │ │  │  │
+│  │  │  │  │  • Map driver errors to biz errors                       │ │  │  │
+│  │  │  │  └─────────────────────────────────────────────────────────┘ │  │  │
+│  │  │  │                                                              │ │  │  │
+│  │  │  │  Constructor (returns interface, never concrete):           │ │  │  │
+│  │  │  │  │  func NewTodoRepo(d *Data, ...) biz.TodoRepo             │ │  │  │
+│  │  │  │  └─────────────────────────────────────────────────────────┘ │  │  │
+│  │  │  └─────────────────────────────────────────────────────────────┘ │  │  │
+│  │  └─────────────────────────────────────────────────────────────────┘  │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                          PERSISTENCE LAYER (Ent Models)                       │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │                    services/<service>/data/ent/*.go                     │  │
+│  │                                                                        │  │
+│  │  ┌─────────────────────────────────────────────────────────────────┐  │  │
+│  │  │  Ent Schema Definitions                                          │  │  │
+│  │  │  ┌─────────────────────────────────────────────────────────────┐ │  │  │
+│  │  │  │  // services/<service>/data/ent/schema/base.go               │ │  │  │
+│  │  │  │  ┌─────────────────────────────────────────────────────────┐ │  │  │
+│  │  │  │  │  type baseModel struct {                                │ │  │  │
+│  │  │  │  │    ent_schema.BaseModel  // UUID + audit timestamps     │ │  │  │
+│  │  │  │  │  }                                                       │ │  │  │
+│  │  │  │  │                                                          │ │  │  │
+│  │  │  │  │  func (b baseModel) Mixin() []ent.Mixin {               │ │  │  │
+│  │  │  │  │    return append(b.BaseModel.Mixin(), namespaceMixin{}) │ │  │  │
+│  │  │  │  │  }                                                       │ │  │  │
+│  │  │  │  │                                                          │ │  │  │
+│  │  │  │  │  type namespaceMixin struct {                            │ │  │  │
+│  │  │  │  │    mixin.Schema                                          │ │  │  │
+│  │  │  │  │  }                                                       │ │  │  │
+│  │  │  │  │                                                          │ │  │  │
+│  │  │  │  │  func (namespaceMixin) Annotations() []schema.Annotation │ │  │  │
+│  │  │  │  │    return []schema.Annotation{                          │ │  │  │
+│  │  │  │  │      entsql.Schema("todo")  // PostgreSQL schema        │ │  │  │
+│  │  │  │  │    }                                                     │ │  │  │
+│  │  │  │  │  }                                                       │ │  │  │
+│  │  │  │  └─────────────────────────────────────────────────────────┘ │  │  │
+│  │  │  │                                                              │ │  │  │
+│  │  │  │  ┌─────────────────────────────────────────────────────────┐ │  │  │
+│  │  │  │  │  type Todo struct {                                     │ │  │  │
+│  │  │  │  │    baseModel  // Embeds BaseModel + namespaceMixin      │ │  │  │
+│  │  │  │  │                                                          │ │  │  │
+│  │  │  │  │    // Field definitions                                  │ │  │  │
+│  │  │  │  │    schema.String("title")                               │ │  │  │
+│  │  │  │  │    schema.String("content")                              │ │  │  │
+│  │  │  │  │    schema.Bool("completed")                              │ │  │  │
+│  │  │  │  │    schema.Enum("status", "todo_status")                  │ │  │  │
+│  │  │  │  │    // ...                                                │ │  │  │
+│  │  │  │  │  }                                                       │ │  │  │
+│  │  │  │  │  (No ID - BaseModel provides UUID automatically)        │ │  │  │
+│  │  │  │  └─────────────────────────────────────────────────────────┘ │  │  │
+│  │  │  └─────────────────────────────────────────────────────────────┘ │  │  │
+│  │  │  │                                                              │ │  │  │
+│  │  │  │  Generated Files (data/ent/*.go - never edit by hand):      │ │  │  │
+│  │  │  │  • ent.Todo  - Entity definition                            │ │  │  │
+│  │  │  │  • ent.Profile - Entity definition                          │ │  │  │
+│  │  │  │  • ent.Client  - Database client                            │ │  │  │
+│  │  │  │  • CRUD builders (create, update, delete, etc.)             │ │  │  │
+│  │  │  │  • hooks/hook.go  - Ent hooks                               │ │  │  │
+│  │  │  │  • predicate/predicate.go  - Query predicates               │ │  │  │
+│  │  │  │  • migrate/migrate.go  - Migration definitions               │ │  │  │
+│  │  │  │  • mutation.go  - Transaction mutations                     │ │  │  │
+│  │  │  └─────────────────────────────────────────────────────────────┘ │  │  │
+│  │  └─────────────────────────────────────────────────────────────────┘  │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────┘
+            </div>
+
+            <h3>Layer Responsibilities Matrix</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Owns</th>
+                        <th>Speaks at Boundary</th>
+                        <th>Never Speaks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>service</strong></td>
+                        <td>DTO, Service logic</td>
+                        <td>DTO ↔ DO</td>
+                        <td>PO, storage client</td>
+                    </tr>
+                    <tr>
+                        <td><strong>biz</strong></td>
+                        <td>DO, Usecases</td>
+                        <td>DO</td>
+                        <td>DTO, PO, storage client</td>
+                    </tr>
+                    <tr>
+                        <td><strong>data</strong></td>
+                        <td>PO, Storage client</td>
+                        <td>DO ↔ PO</td>
+                        <td>DTO</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="warning-box">
+                <strong>⚠️ Layering Violations:</strong> A change crossing these arrows the wrong way is a layering bug. Fix the design rather than add the import.
+            </div>
+        </section>
+
+        <section id="structure">
+            <h2>🗂️ Project Structure</h2>
+
+            <pre>
+gombrella/
+├── cmd/
+│   └── app/                    # Application entrypoint
+│       ├── main.go             # Kratos app initialization
+│       ├── wire.go             # Wire dependency injection
+│       └── server/             # Shared HTTP/gRPC server construction
+├── configs/                    # Runtime configuration (config.yaml)
+├── doc/
+│   ├── swagger/                # Generated OpenAPI spec
+│   ├── onboarding.html         # This file
+│   └── onboarding.md           # Markdown version
+├── internal/
+│   ├── conf/                   # Config protobufs (generated)
+│   ├── ent_schema/             # Shared Ent BaseModel + mixins
+│   ├── eventbus/               # NATS/PostgreSQL event bus
+│   ├── eventcatalog/           # EventCatalog documentation site
+│   ├── metrics/                # Prometheus metrics
+│   ├── outbound_wrapper/       # Event classification & wrapping
+│   └── tracing/                # OpenTelemetry instrumentation
+├── services/
+│   ├── profile/                # Profile service example
+│   │   ├── api/                # Proto definitions + generated stubs
+│   │   ├── biz/                # Domain models, usecases, repo interfaces
+│   │   ├── data/               # Repo implementations, Ent models
+│   │   ├── pkg/                # Module-specific packages
+│   │   │   ├── registrar/      # Wire sets and registration
+│   │   │   └── nats_rpc/       # NATS RPC clients
+│   │   └── doc/                # EventCatalog domain docs
+│   └── todo/                   # Todo service example
+│       └── (same structure as profile)
+├── pkg/
+│   ├── telegram_api_wrapper/   # Telegram bot integration
+│   └── service_internal_deligator/
+└── deployment/
+    └── local/                  # Docker Compose for local development
+            </pre>
+
+            <h3>Key Directories Explained</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>📁 services/&lt;service&gt;/api/v1/</h4>
+                    <p>Protobuf API definitions and generated Go stubs. Public contract layer.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 services/&lt;service&gt;/biz/</h4>
+                    <p>Domain models, usecases, and repository interfaces. Pure business logic layer.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 services/&lt;service&gt;/data/</h4>
+                    <p>Repository implementations and Ent models. Data access layer.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 services/&lt;service&gt;/data/ent/schema/</h4>
+                    <p>Handwritten Ent schema definitions. Embeds baseModel for UUIDs and timestamps.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 services/&lt;service&gt;/data/migrations/</h4>
+                    <p>Reviewed versioned PostgreSQL SQL migrations and atlas.sum.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 services/&lt;service&gt;/pkg/registrar/</h4>
+                    <p>Module Wire sets and HTTP/gRPC registration.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 cmd/app/server/</h4>
+                    <p>Shared HTTP/gRPC server construction and registration dependencies.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 internal/ent_schema/</h4>
+                    <p>Shared Ent BaseModel and ID/time mixins used across all services.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow">
+            <h2>⚙️ Development Workflow</h2>
+
+            <h3>Prerequisites</h3>
+            <pre><code>go install github.com/go-task/task/v3/cmd/task@latest
+go install github.com/google/wire/cmd/wire@latest
+go install github.com/bufbuild/buf/cmd/buf@latest
+go install ariga.io/atlas/cmd/atlas@latest
+</code></pre>
+
+            <h3>Initial Setup</h3>
+            <pre><code># Clone the repository
+git clone &lt;repo-url&gt;
+cd gambe
+
+# Run all generation steps
+task all
+
+# Apply database migrations (local PostgreSQL)
+export DATABASE_SOURCE='postgres://postgres:postgres@localhost:5432/test?sslmode=disable'
+task migrate:apply
+
+# Start local services
+docker compose -f deployment/local/compose.yaml up -d
+</code></pre>
+
+            <h3>Daily Development</h3>
+            <div class="checklist">
+                <li><strong>Run all tests:</strong> <code>go test ./...</code></li>
+                <li><strong>Run a specific service:</strong> <code>go run ./cmd/app -conf ./configs</code></li>
+                <li><strong>Regenerate code after changes:</strong> <code>task generate</code></li>
+                <li><strong>Build binary:</strong> <code>task build</code></li>
+                <li><strong>Run integration tests:</strong> <code>TEST_DATABASE_SOURCE="$DATABASE_SOURCE" go test ./services/&lt;service&gt;/data -run Postgres</code></li>
+            </div>
+
+            <h3>Generation Commands</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Command</th>
+                        <th>Description</th>
+                        <th>Generated Files</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>task api</code></td>
+                        <td>Generate API bindings and OpenAPI</td>
+                        <td><code>services/*/api/v1/*.pb.go</code>, <code>doc/swagger/openapi.yaml</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>task config</code></td>
+                        <td>Generate config protobufs</td>
+                        <td><code>internal/conf/conf.pb.go</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>task generate</code></td>
+                        <td>Regenerate all service code and Wire</td>
+                        <td>Ent models, internal clients, metrics, tracing, Wire</td>
+                    </tr>
+                    <tr>
+                        <td><code>task wire</code></td>
+                        <td>Regenerate only Wire injector</td>
+                        <td><code>cmd/app/wire_gen.go</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>task migrate:apply</code></td>
+                        <td>Apply PostgreSQL migrations</td>
+                        <td>Database schema changes</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="success-box">
+                <strong>💡 Pro Tip:</strong> Always run <code>task all</code> after a fresh checkout before building or testing.
+            </div>
+        </section>
+
+        <section id="new-resource">
+            <h2>➕ Adding a New Resource</h2>
+
+            <h3>Step-by-Step Guide</h3>
+
+            <h4>Step 1: Define the API Contract</h4>
+            <pre><code>syntax = "proto3";
+
+package &lt;service&gt;.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "share_proto/share.proto";
+
+service &lt;Resource&gt;Service {
+  rpc Create&lt;Resource&gt; (Create&lt;Resource&gt;Request) returns (&lt;service&gt;.share.&lt;Resource&gt;) {
+    option (google.api.http) = { post: "/v1/&lt;resources&gt;/create" body: "*"};
+  }
+  
+  rpc Get&lt;Resource&gt; (Get&lt;Resource&gt;Request) returns (&lt;service&gt;.share.&lt;Resource&gt;) {
+    option (google.api.http) = { get: "/v1/&lt;resources&gt;/{id}"};
+  }
+  
+  rpc List&lt;Resources&gt; (List&lt;Resources&gt;Request) returns (List&lt;Resources&gt;Response) {
+    option (google.api.http) = { get: "/v1/&lt;resources&gt;/list"};
+  }
+  
+  rpc Update&lt;Resource&gt; (Update&lt;Resource&gt;Request) returns (&lt;service&gt;.share.&lt;Resource&gt;) {
+    option (google.api.http) = { put: "/v1/&lt;resources&gt;/update" body: "*"};
+  }
+  
+  rpc Delete&lt;Resource&gt; (Delete&lt;Resource&gt;Request) returns (google.protobuf.Empty) {
+    option (google.api.http) = { delete: "/v1/&lt;resources&gt;/{id}"};
+  }
+}</code></pre>
+
+            <pre><code>task api
+</code></pre>
+
+            <h4>Step 2: Define Domain Model & Repo Interface</h4>
+            <pre><code>package biz
+
+import (
+    "context"
+    "github.com/google/uuid"
+)
+
+type &lt;Resource&gt;Repo interface {
+    FindByID(context.Context, uuid.UUID) (*model.&lt;Resource&gt;, error)
+    ListResources(context.Context, ...ListOption) ([]*model.&lt;Resource&gt;, error)
+    CreateResource(context.Context, *model.&lt;Resource&gt;) (*model.&lt;Resource&gt;, error)
+    UpdateResource(context.Context, *model.&lt;Resource&gt;) (*model.&lt;Resource&gt;, error)
+    DeleteResource(context.Context, uuid.UUID) error
+}
+
+type ListOption func(*ListOptions)
+
+type ListOptions struct {
+    Filter  filtering.Filter
+    OrderBy ordering.OrderBy
+    Offset  int
+    Limit   int
+}
+
+// Define your domain object
+type &lt;Resource&gt; struct {
+    ID        uuid.UUID
+    Name      string
+    // ... domain fields
+}</code></pre>
+
+            <pre><code>task &lt;service&gt;:generate
+</code></pre>
+
+            <h4>Step 3: Implement Repository</h4>
+            <pre><code>package data
+
+import (
+    "context"
+    "github.com/google/uuid"
+    "github.com/alichz2001/gombrella/services/&lt;service&gt;/model"
+)
+
+type &lt;Resource&gt;Repo struct {
+    data *Data
+}
+
+func New&lt;Resource&gt;Repo(d *Data, provider trace.TracerProvider) biz.&lt;Resource&gt;Repo {
+    // implementation
+}
+
+// PO type for storage
+type &lt;Resource&gt;PO struct {
+    ID        string
+    Name      string
+    // ... storage fields
+}
+
+// Convert DO → PO
+func new&lt;Resource&gt;(do *model.&lt;Resource&gt;) *&lt;Resource&gt;PO {
+    return &lt;Resource&gt;PO{
+        ID:        do.ID.String(),
+        Name:      do.Name,
+        // ...
+    }
+}
+
+// Convert PO → DO
+func toBiz(po *&lt;Resource&gt;PO) *model.&lt;Resource&gt; {
+    return &model.&lt;Resource&gt;{
+        ID:        uuid.MustParse(po.ID),
+        Name:      po.Name,
+        // ...
+    }
+}</code></pre>
+
+            <pre><code>task &lt;service&gt;:generate
+</code></pre>
+
+            <h4>Step 4: Implement Service Layer</h4>
+            <pre><code>package service
+
+import (
+    "context"
+    v1 "github.com/alichz2001/gombrella/services/&lt;service&gt;/api/v1"
+    biz "github.com/alichz2001/gombrella/services/&lt;service&gt;/biz"
+    "github.com/google/uuid"
+)
+
+type &lt;Resource&gt;Service struct {
+    v1.Unimplemented&lt;Resource&gt;ServiceServer
+    uc *biz.&lt;Resource&gt;Usecase
+}
+
+func New&lt;Resource&gt;Service(uc *biz.&lt;Resource&gt;Usecase) *&lt;Resource&gt;Service {
+    return &lt;Resource&gt;Service{uc: uc}
+}
+
+func (s *&lt;Resource&gt;Service) Create&lt;Resource&gt;(ctx context.Context, req *v1.Create&lt;Resource&gt;Request) (*v1.&lt;Resource&gt;, error) {
+    resource, err := s.uc.CreateResource(ctx, convertResource(req.GetResource()))
+    if err != nil {
+        return nil, err
+    }
+    return convertResourceReply(resource), nil
+}</code></pre>
+
+            <h4>Step 5: Register in Wire</h4>
+            <pre><code>package registrar
+
+import (
+    "github.com/google/wire"
+    "github.com/alichz2001/gombrella/services/&lt;service&gt;/service"
+)
+
+var ProviderSet = wire.NewSet(
+    service.New&lt;Resource&gt;Service,
+)</code></pre>
+
+            <h4>Step 6: Regenerate Everything</h4>
+            <pre><code>task generate
+</code></pre>
+        </section>
+
+        <section id="testing">
+            <h2>🧪 Testing Strategy</h2>
+
+            <h3>Test Pyramid</h3>
+            <div class="layer-diagram">
+                <div class="layer">
+                    <div class="layer-title">┌────────────────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ Service Layer Tests (Fastest)                          │</div>
+                    <div class="layer-title">│ • Fake repo implementations                             │</div>
+                    <div class="layer-title">│ • Test validation, error handling, business logic        │</div>
+                    <div class="layer-title">│ • Fast, isolated                                         │</div>
+                    <div class="layer-title">└────────────────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌────────────────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ Business Layer Tests (Medium)                          │</div>
+                    <div class="layer-title">│ • Fake storage clients                                  │</div>
+                    <div class="layer-title">│ • Test usecases against repo interfaces                 │</div>
+                    <div class="layer-title">│ • Medium speed                                           │</div>
+                    <div class="layer-title">└────────────────────────────────────────────────────────┘</div>
+                </div>
+                <div class="layer-arrow">▼</div>
+                <div class="layer">
+                    <div class="layer-title">┌────────────────────────────────────────────────────────┐</div>
+                    <div class="layer-title">│ Data Layer Tests (Slowest)                             │</div>
+                    <div class="layer-title">│ • Real Ent operations                                    │</div>
+                    <div class="layer-title">│ • Test repo implementations against storage             │</div>
+                    <div class="layer-title">│ • Include PostgreSQL integration tests                   │</div>
+                    <div class="layer-title">└────────────────────────────────────────────────────────┘</div>
+                </div>
+            </div>
+
+            <h3>Example Service Test</h3>
+            <pre><code>// services/&lt;service&gt;/service/&lt;resource&gt;_test.go
+package service
+
+import (
+    "context"
+    "testing"
+    
+    "github.com/stretchr/testify/require"
+    v1 "github.com/alichz2001/gombrella/services/&lt;service&gt;/api/v1"
+    biz "github.com/alichz2001/gombrella/services/&lt;service&gt;/biz"
+)
+
+func TestCreate&lt;Resource&gt;(t *testing.T) {
+    repo := newFakeRepo()
+    uc := biz.New&lt;Resource&gt;Usecase(repo, nil)
+    svc := service.New&lt;Resource&gt;Service(uc)
+    
+    ctx := context.Background()
+    
+    _, err := svc.CreateResource(ctx, &v1.Create&lt;Resource&gt;Request{
+        Resource: &api.&lt;Resource&gt;{Name: "test"},
+    })
+    
+    require.NoError(t, err)
+}
+
+func newFakeRepo() biz.&lt;Resource&gt;Repo {
+    return &fakeRepo{}
+}
+
+type fakeRepo struct{}
+
+func (f *fakeRepo) FindByID(context.Context, uuid.UUID) (*model.&lt;Resource&gt;, error) {
+    return nil, biz.Err&lt;Resource&gt;NotFound
+}
+
+// ... implement other methods
+</code></pre>
+
+            <h3>Running Tests</h3>
+            <div class="checklist">
+                <li><strong>All tests:</strong> <code>go test ./...</code></li>
+                <li><strong>Service tests only:</strong> <code>go test ./services/&lt;service&gt;/service -v</code></li>
+                <li><strong>Data layer tests:</strong> <code>go test ./services/&lt;service&gt;/data -run Postgres</code></li>
+                <li><strong>NATS event bus tests:</strong> <code>TEST_NATS_URL=nats://localhost:4223 go test ./internal/eventbus -run NATS</code></li>
+            </div>
+        </section>
+
+        <section id="events">
+            <h2>📨 Event-Driven Architecture</h2>
+
+            <h3>Outbox Pattern</h3>
+            <div class="diagram">
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    Write Transaction                                          │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  1. Write data to database (via repo)                                        │
+│  2. Write event to outbox table (same transaction)                            │
+│  3. Commit transaction                                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                  Outbox Forwarder (Background)                                │
+├──────────────────────────────────────────────────────────────────────────────┤
+│  Polls outbox table for unforwarded events                                    │
+│  Publishes to NATS topics or PostgreSQL bus                                   │
+│  Updates outbox_offsets table to mark as forwarded                            │
+└──────────────────────────────────────────────────────────────────────────────┘
+            </div>
+
+            <h3>Configuration</h3>
+            <pre><code>configs/config.yaml:
+
+events:
+  driver: nats  # or postgres
+  nats:
+    url: nats://localhost:4223
+  poll_interval: 1s
+  disabled_forwarders: []
+</code></pre>
+
+            <h3>Event Topics</h3>
+            <p>Topic naming convention: <code>&lt;service&gt;.&lt;resource&gt;.&lt;action&gt;</code></p>
+            <ul>
+                <li><code>profile.profile.created</code></li>
+                <li><code>todo.todo.updated</code></li>
+                <li><code>todo.todo.deleted</code></li>
+            </ul>
+
+            <h3>NATS JetStream</h3>
+            <ul>
+                <li>Each topic is a JetStream stream (dots → underscores)</li>
+                <li><code>todo.todo.created</code> → <code>todo_todo_created</code></li>
+                <li>Consumer groups provide exactly-once semantics</li>
+                <li>Streams persist messages until limits are reached</li>
+            </ul>
+
+            <h3>Starting NATS</h3>
+            <pre><code>docker compose -f deployment/local/compose.yaml up -d nats
+</code></pre>
+        </section>
+
+        <section id="troubleshooting">
+            <h2>🔧 Troubleshooting</h2>
+
+            <h3>Wire generation fails</h3>
+            <div class="error-box">
+                <p><strong>Problem:</strong> Wire build tag not found</p>
+                <pre><code># Ensure you're in repo root
+cd /Users/bitcaps/p/gombrella
+
+# Regenerate Wire
+task wire
+
+# Or manually
+go run github.com/google/wire/cmd/wire gen ./cmd/app
+</code></pre>
+            </div>
+
+            <h3>Proto generation fails</h3>
+            <div class="error-box">
+                <p><strong>Problem:</strong> Buf not installed or proto errors</p>
+                <pre><code># Check Buf is installed
+buf --version
+
+# Clean and regenerate
+rm -rf services/*/api/v1/*.pb.go
+task api
+</code></pre>
+            </div>
+
+            <h3>Database migration errors</h3>
+            <div class="error-box">
+                <p><strong>Problem:</strong> Migration already applied or schema mismatch</p>
+                <pre><code># Ensure migrations are applied
+export DATABASE_SOURCE='postgres://...'
+atlas migrate status --dir "file://services/&lt;service&gt;/data/migrations" --url "$DATABASE_SOURCE"
+
+# Apply if needed
+atlas migrate apply --dir "file://services/&lt;service&gt;/data/migrations" --url "$DATABASE_SOURCE"
+</code></pre>
+            </div>
+
+            <h3>NATS connection issues</h3>
+            <div class="error-box">
+                <p><strong>Problem:</strong> Cannot connect to NATS server</p>
+                <pre><code># Ensure NATS is running
+docker compose -f deployment/local/compose.yaml ps
+
+# Check NATS is accessible
+nc -zv localhost 4223
+</code></pre>
+            </div>
+        </section>
+
+        <section id="quick-ref">
+            <h2>📋 Quick Reference</h2>
+
+            <h3>File Locations</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Location</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>API Contract</td>
+                        <td><code>services/&lt;service&gt;/api/v1/*.proto</code></td>
+                        <td>Protobuf definitions</td>
+                    </tr>
+                    <tr>
+                        <td>DTO</td>
+                        <td><code>services/&lt;service&gt;/api/v1/*.pb.go</code></td>
+                        <td>Generated Go bindings</td>
+                    </tr>
+                    <tr>
+                        <td>Domain Model</td>
+                        <td><code>services/&lt;service&gt;/biz/*.go</code></td>
+                        <td>Business logic, DO, repo interfaces</td>
+                    </tr>
+                    <tr>
+                        <td>Service</td>
+                        <td><code>services/&lt;service&gt;/service/*.go</code></td>
+                        <td>DTO ↔ DO conversion</td>
+                    </tr>
+                    <tr>
+                        <td>Repository Interface</td>
+                        <td><code>services/&lt;service&gt;/biz/*.go</code></td>
+                        <td>Declared here</td>
+                    </tr>
+                    <tr>
+                        <td>Repository Impl</td>
+                        <td><code>services/&lt;service&gt;/data/*.go</code></td>
+                        <td>PO, storage logic</td>
+                    </tr>
+                    <tr>
+                        <td>Ent Schema</td>
+                        <td><code>services/&lt;service&gt;/data/ent/schema/*.go</code></td>
+                        <td>Database models</td>
+                    </tr>
+                    <tr>
+                        <td>Migrations</td>
+                        <td><code>services/&lt;service&gt;/data/migrations/*.sql</code></td>
+                        <td>SQL migrations</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Common Commands</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Command</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>task all</code></td>
+                        <td>Run all generation steps</td>
+                    </tr>
+                    <tr>
+                        <td><code>task api</code></td>
+                        <td>Generate API bindings and OpenAPI</td>
+                    </tr>
+                    <tr>
+                        <td><code>task config</code></td>
+                        <td>Generate config protobufs</td>
+                    </tr>
+                    <tr>
+                        <td><code>task generate</code></td>
+                        <td>Regenerate all service code and Wire</td>
+                    </tr>
+                    <tr>
+                        <td><code>task wire</code></td>
+                        <td>Regenerate only Wire injector</td>
+                    </tr>
+                    <tr>
+                        <td><code>task migrate:apply</code></td>
+                        <td>Apply PostgreSQL migrations</td>
+                    </tr>
+                    <tr>
+                        <td><code>go test ./...</code></td>
+                        <td>Run all tests</td>
+                    </tr>
+                    <tr>
+                        <td><code>task build</code></td>
+                        <td>Build binaries</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Key Interfaces</h3>
+
+            <h4>Repo Interface (biz layer)</h4>
+            <pre><code>type &lt;Resource&gt;Repo interface {
+    FindByID(context.Context, uuid.UUID) (*model.&lt;Resource&gt;, error)
+    ListResources(context.Context, ...ListOption) ([]*model.&lt;Resource&gt;, error)
+    CreateResource(context.Context, *model.&lt;Resource&gt;) (*model.&lt;Resource&gt;, error)
+    UpdateResource(context.Context, *model.&lt;Resource&gt;) (*model.&lt;Resource&gt;, error)
+    DeleteResource(context.Context, uuid.UUID) error
+}
+
+type ListOption func(*ListOptions)
+
+type ListOptions struct {
+    Filter  filtering.Filter
+    OrderBy ordering.OrderBy
+    Offset  int
+    Limit   int
+}
+</code></pre>
+
+            <h4>Service Layer</h4>
+            <pre><code>type &lt;Resource&gt;Service struct {
+    v1.Unimplemented&lt;Resource&gt;ServiceServer
+    uc *biz.&lt;Resource&gt;Usecase
+}
+
+func New&lt;Resource&gt;Service(uc *biz.&lt;Resource&gt;Usecase) *&lt;Resource&gt;Service {
+    return &lt;Resource&gt;Service{uc: uc}
+}
+</code></pre>
+
+            <h3>Build & Test Targets</h3>
+            <div class="checklist">
+                <li><strong>Quick smoke test:</strong> <code>go test ./services/&lt;service&gt;/service -v</code></li>
+                <li><strong>Full test suite:</strong> <code>go test ./...</code></li>
+                <li><strong>Regenerate everything:</strong> <code>task all</code></li>
+                <li><strong>Build release binary:</strong> <code>task build</code></li>
+            </div>
+        </section>
+
+        <footer>
+            <p><strong>Gombrella Architecture & Onboarding Guide</strong></p>
+            <p>Last updated: December 2026</p>
+            <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                This guide covers the modular monolith architecture, layering rules, development workflow,
+                and best practices for working with Gombrella services.
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
